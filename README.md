@@ -1,4 +1,4 @@
-# AssetTrack — Equipment & Asset Checkout Tracker
+# AssetTrack - Equipment & Asset Checkout Tracker
 
 A full-stack equipment inventory and checkout tracking system built with vanilla HTML, CSS, and JavaScript, a Node.js + Express 5 REST API backend, and MySQL 8.0+.
 
@@ -33,8 +33,22 @@ assettrack-system/
 ├── .gitignore              # Excludes node_modules/, .env, exports, logs
 ├── package.json            # Dependencies and scripts
 ├── README.md
+├── screenshots
 └── server.js               # Express 5 REST API server
 ```
+## Screenshots
+
+### Inventory Dashboard (Grid & Overdue Highlight)
+![AssetTrack Inventory Dashboard](screenshots/dashboard.png)
+
+### Item cards View
+![Equipment Item Cards](screenshots/item-cards.png.png)
+
+### QR-Linked Item Checkout Page
+![AssetTrack QR Checkout Page](screenshots/qr-checkout.png)
+
+### Checkout History
+![AssetTrack Checkout History](screenshots/checkout-history.png)
 
 ## Setup & Installation
 
