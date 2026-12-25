@@ -1,0 +1,637 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="api-base" content="" />
+  <title>AssetTrack — Item Checkout Page</title>
+  <style>
+    :root {
+      --bg: #f4f6f9;
+      --surface: #ffffff;
+      --surface-2: #f8fafc;
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --text: #0f172a;
+      --text-muted: #64748b;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --green: #059669;
+      --green-soft: #ecfdf5;
+      --green-border: #a7f3d0;
+      --blue: #2563eb;
+      --blue-soft: #eff6ff;
+      --blue-border: #bfdbfe;
+      --amber: #d97706;
+      --amber-soft: #fffbeb;
+      --amber-border: #fde68a;
+      --red: #dc2626;
+      --red-soft: #fef2f2;
+      --red-border: #fecaca;
+      --slate: #475569;
+      --slate-soft: #f1f5f9;
+      --slate-border: #cbd5e1;
+      --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
+      --shadow: 0 8px 24px rgba(15, 23, 42, 0.08);
+      --radius: 14px;
+      --radius-sm: 8px;
+      --font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    html[data-theme="dark"] {
+      --bg: #0b1120;
+      --surface: #111827;
+      --surface-2: #172033;
+      --border: #243044;
+      --border-strong: #334155;
+      --text: #f1f5f9;
+      --text-muted: #94a3b8;
+      --primary: #3b82f6;
+      --primary-hover: #2563eb;
+      --green: #34d399;
+      --green-soft: rgba(16, 185, 129, 0.14);
+      --green-border: rgba(52, 211, 153, 0.35);
+      --blue: #60a5fa;
+      --blue-soft: rgba(59, 130, 246, 0.14);
+      --blue-border: rgba(96, 165, 250, 0.35);
+      --amber: #fbbf24;
+      --amber-soft: rgba(245, 158, 11, 0.14);
+      --amber-border: rgba(251, 191, 36, 0.35);
+      --red: #f87171;
+      --red-soft: rgba(239, 68, 68, 0.16);
+      --red-border: rgba(248, 113, 113, 0.42);
+      --slate: #cbd5e1;
+      --slate-soft: rgba(148, 163, 184, 0.14);
+      --slate-border: rgba(148, 163, 184, 0.3);
+      --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.3);
+      --shadow: 0 10px 28px rgba(0, 0, 0, 0.4);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    body {
+      margin: 0; font-family: var(--font); background: var(--bg);
+      color: var(--text); font-size: 14px; line-height: 1.45; min-height: 100vh;
+    }
+    button, input, select, textarea { font: inherit; color: inherit; }
+    a { color: var(--primary); text-decoration: none; }
+    .mono { font-family: var(--mono); }
+    .hidden { display: none !important; }
+
+    .topbar { background: var(--surface); border-bottom: 1px solid var(--border); box-shadow: var(--shadow-sm); }
+    .topbar-inner {
+      max-width: 1060px; margin: 0 auto; padding: 12px 18px;
+      display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 16px; color: var(--text); }
+    .brand-icon {
+      width: 34px; height: 34px; border-radius: 9px;
+      background: linear-gradient(135deg, #2563eb, #0d9488);
+      color: #fff; display: grid; place-items: center; font-weight: 800; font-size: 14px;
+    }
+    .top-actions { display: flex; align-items: center; gap: 8px; }
+    .actor-box {
+      display: flex; align-items: center; gap: 6px;
+      background: var(--surface-2); border: 1px solid var(--border);
+      border-radius: 8px; padding: 4px 8px; font-size: 12px; color: var(--text-muted);
+    }
+    .actor-box input {
+      border: 0; background: transparent; width: 92px; font-size: 12px;
+      font-weight: 600; color: var(--text); outline: none;
+    }
+
+    .container { max-width: 1060px; margin: 0 auto; padding: 20px 18px 40px; }
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      padding: 8px 14px; border-radius: var(--radius-sm);
+      border: 1px solid var(--border); background: var(--surface); color: var(--text);
+      font-weight: 600; font-size: 13px; cursor: pointer; white-space: nowrap;
+    }
+    .btn:hover:not(:disabled) { border-color: var(--border-strong); background: var(--surface-2); }
+    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+    .btn-primary { background: var(--primary); border-color: var(--primary); color: #fff; }
+    .btn-primary:hover:not(:disabled) { background: var(--primary-hover); }
+    .btn-success { background: var(--green); border-color: var(--green); color: #fff; }
+    .btn-success:hover:not(:disabled) { filter: brightness(0.93); }
+    .btn-sm { padding: 5px 10px; font-size: 12px; }
+    .btn-icon { width: 34px; height: 34px; padding: 0; }
+    .btn-full { width: 100%; padding: 11px 16px; }
+
+    .alert-banner {
+      border-radius: var(--radius); padding: 13px 16px; margin-bottom: 16px;
+      font-weight: 700; display: flex; align-items: center; gap: 10px; border: 1px solid transparent;
+    }
+    .alert-overdue { background: var(--red-soft); border-color: var(--red-border); border-left: 5px solid var(--red); color: var(--red); }
+    .alert-today { background: var(--amber-soft); border-color: var(--amber-border); border-left: 5px solid var(--amber); color: var(--amber); }
+    .alert-error { background: var(--red-soft); border-color: var(--red-border); color: var(--red); }
+    .alert-success { background: var(--green-soft); border-color: var(--green-border); color: var(--green); }
+
+    .card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius); box-shadow: var(--shadow); padding: 20px; margin-bottom: 18px;
+    }
+    .layout-grid { display: grid; grid-template-columns: 1.1fr 0.9fr; gap: 18px; align-items: start; }
+
+    .asset-tag {
+      font-family: var(--mono); font-size: 13px; font-weight: 800;
+      background: var(--surface-2); border: 1px solid var(--border); padding: 3px 9px; border-radius: 6px;
+    }
+    .asset-title { margin: 10px 0 4px; font-size: 22px; line-height: 1.2; }
+    .asset-sub { color: var(--text-muted); font-size: 13px; }
+
+    .badge {
+      display: inline-flex; align-items: center; gap: 5px;
+      padding: 3px 10px; border-radius: 999px; font-size: 12px; font-weight: 700;
+      border: 1px solid transparent; text-transform: capitalize;
+    }
+    .badge-available { background: var(--green-soft); color: var(--green); border-color: var(--green-border); }
+    .badge-checked_out { background: var(--blue-soft); color: var(--blue); border-color: var(--blue-border); }
+    .badge-maintenance { background: var(--amber-soft); color: var(--amber); border-color: var(--amber-border); }
+    .badge-retired { background: var(--slate-soft); color: var(--slate); border-color: var(--slate-border); }
+    .badge-overdue { background: var(--red); color: #fff; border-color: var(--red); }
+
+    .meta-grid {
+      display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px; margin-top: 16px;
+    }
+    .meta-box {
+      background: var(--surface-2); border: 1px solid var(--border);
+      border-radius: var(--radius-sm); padding: 10px 12px;
+    }
+    .meta-label { font-size: 11px; color: var(--text-muted); font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em; }
+    .meta-value { font-weight: 700; margin-top: 2px; word-break: break-word; }
+
+    .form-group { display: flex; flex-direction: column; gap: 5px; margin-bottom: 12px; }
+    .form-group label { font-size: 12px; font-weight: 600; color: var(--text-muted); }
+    .form-group input, .form-group select, .form-group textarea {
+      padding: 9px 11px; border-radius: var(--radius-sm);
+      border: 1px solid var(--border); background: var(--surface-2); outline: none;
+    }
+    .form-group input:focus, .form-group select:focus, .form-group textarea:focus {
+      border-color: var(--primary); background: var(--surface);
+    }
+    .form-row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+
+    .lookup-row { display: flex; gap: 8px; }
+    .lookup-row input {
+      flex: 1; padding: 10px 12px; border-radius: var(--radius-sm);
+      border: 1px solid var(--border); background: var(--surface-2); outline: none;
+    }
+    .loan-summary {
+      background: var(--blue-soft); border: 1px solid var(--blue-border);
+      border-radius: var(--radius-sm); padding: 12px; margin-bottom: 14px; font-size: 13px;
+    }
+    .loan-summary.overdue { background: var(--red-soft); border-color: var(--red-border); }
+
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; min-width: 560px; font-size: 13px; }
+    th {
+      text-align: left; font-size: 11px; text-transform: uppercase; letter-spacing: 0.04em;
+      color: var(--text-muted); padding: 9px 10px; border-bottom: 1px solid var(--border); background: var(--surface-2);
+    }
+    td { padding: 9px 10px; border-bottom: 1px solid var(--border); }
+    tbody tr:last-child td { border-bottom: 0; }
+
+    .cond-excellent { color: var(--green); font-weight: 700; }
+    .cond-good { color: var(--blue); font-weight: 700; }
+    .cond-fair { color: var(--amber); font-weight: 700; }
+    .cond-damaged { color: var(--red); font-weight: 700; }
+
+    @media (max-width: 780px) {
+      .layout-grid { grid-template-columns: 1fr; }
+      .form-row-2, .meta-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="index.html">
+        <div class="brand-icon">AT</div>
+        <span>AssetTrack</span>
+      </a>
+      <div class="top-actions">
+        <label class="actor-box" title="Recorded in audit logs (X-Actor)">
+          <span>Operator:</span>
+          <input type="text" id="actorInput" maxlength="60" placeholder="store.desk" />
+        </label>
+        <button type="button" class="btn btn-icon" id="themeToggleBtn" aria-label="Toggle dark mode">🌙</button>
+        <a class="btn btn-sm" href="index.html">← Dashboard</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <div id="statusMsg" class="alert-banner hidden"></div>
+
+    <!-- Fallback Lookup Card -->
+    <section id="lookupCard" class="card hidden">
+      <h2 style="margin:0 0 6px;">Look Up Equipment</h2>
+      <p class="asset-sub" style="margin:0 0 12px;">Enter an asset tag (e.g., <code>CAM-0001</code>) or serial number to open its checkout page.</p>
+      <form id="lookupForm" class="lookup-row">
+        <input type="text" id="lookupInput" placeholder="CAM-0001 or SN-SNY74-90122" required />
+        <button type="submit" class="btn btn-primary">Load Item</button>
+      </form>
+    </section>
+
+    <div id="loadingText" class="card" style="text-align:center;color:var(--text-muted);">
+      Loading equipment details...
+    </div>
+
+    <div id="assetContent" class="hidden">
+      <div id="overdueBanner" class="alert-banner alert-overdue hidden"></div>
+      <div id="dueTodayBanner" class="alert-banner alert-today hidden"></div>
+
+      <div class="layout-grid">
+        <!-- Left: Asset Specs -->
+        <section class="card" id="assetCard"></section>
+
+        <!-- Right: Adaptive Action Panel -->
+        <section class="card" id="actionCard"></section>
+      </div>
+
+      <!-- History -->
+      <section class="card">
+        <h3 style="margin:0 0 12px;">Checkout History</h3>
+        <div id="historyContainer"></div>
+      </section>
+    </div>
+  </main>
+
+  <script>
+    (() => {
+      'use strict';
+
+      function resolveApiBaseUrl() {
+        if (window.ASSETTRACK_API_URL) return String(window.ASSETTRACK_API_URL).replace(/\/+$/, '');
+        const meta = document.querySelector('meta[name="api-base"]')?.content?.trim();
+        if (meta) return meta.replace(/\/+$/, '');
+        const { protocol, port, origin } = window.location;
+        const isStaticDevServer = port === '5500' || port === '5501' || port === '5173';
+        if (protocol.startsWith('http') && !isStaticDevServer) return `${origin}/api`;
+        return 'http://localhost:5000/api';
+      }
+
+      const API_BASE = resolveApiBaseUrl();
+      const $ = (id) => document.getElementById(id);
+
+      let currentAsset = null;
+
+      function esc(val) {
+        return String(val ?? '')
+          .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+      }
+
+      function getActor() {
+        return ($('actorInput').value || localStorage.getItem('assettrack_actor') || 'store.desk').trim();
+      }
+
+      function formatDate(val) {
+        if (!val) return '—';
+        const d = new Date(val);
+        return Number.isNaN(d.getTime())
+          ? '—'
+          : d.toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' });
+      }
+
+      function toDateInput(daysAhead = 7) {
+        const d = new Date();
+        d.setDate(d.getDate() + daysAhead);
+        return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+      }
+
+      function showMessage(msg, type = 'error') {
+        const el = $('statusMsg');
+        el.textContent = msg;
+        el.className = `alert-banner alert-${type}`;
+      }
+
+      function clearMessage() {
+        $('statusMsg').className = 'alert-banner hidden';
+      }
+
+      function applyTheme(theme) {
+        document.documentElement.setAttribute('data-theme', theme);
+        localStorage.setItem('assettrack_theme', theme);
+        $('themeToggleBtn').textContent = theme === 'dark' ? '☀️' : '🌙';
+      }
+
+      applyTheme(localStorage.getItem('assettrack_theme') || 'light');
+      $('actorInput').value = localStorage.getItem('assettrack_actor') || 'store.desk';
+
+      $('themeToggleBtn').addEventListener('click', () => {
+        applyTheme(document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark');
+      });
+      $('actorInput').addEventListener('change', (e) => {
+        localStorage.setItem('assettrack_actor', e.target.value.trim() || 'store.desk');
+      });
+
+      function getTagFromUrl() {
+        const params = new URLSearchParams(window.location.search);
+        const qTag = params.get('tag')?.trim();
+        if (qTag) return qTag;
+        const match = window.location.pathname.match(/\/checkout\/([^/]+)$/i);
+        return match ? decodeURIComponent(match[1]) : '';
+      }
+
+      async function apiFetch(endpoint, options = {}) {
+        const headers = { ...(options.headers || {}) };
+        if (options.body && typeof options.body === 'object') {
+          headers['Content-Type'] = 'application/json';
+        }
+        if (options.method && options.method !== 'GET') {
+          headers['X-Actor'] = getActor();
+        }
+        let res;
+        try {
+          res = await fetch(`${API_BASE}${endpoint}`, {
+            ...options,
+            headers,
+            body: options.body && typeof options.body === 'object' ? JSON.stringify(options.body) : options.body,
+          });
+        } catch (_err) {
+          throw new Error(`Cannot reach AssetTrack API at ${API_BASE}. Make sure server.js is running.`);
+        }
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) throw new Error(data.error || `Request failed (${res.status})`);
+        return data;
+      }
+
+      function renderAsset(asset, history) {
+        currentAsset = asset;
+        document.title = `${asset.asset_tag} — AssetTrack Checkout`;
+
+        $('overdueBanner').classList.toggle('hidden', !asset.is_overdue);
+        if (asset.is_overdue) {
+          $('overdueBanner').textContent = `⚠ OVERDUE by ${asset.days_overdue} day${asset.days_overdue === 1 ? '' : 's'} — assigned to ${asset.active_checkout?.assigned_user || 'unknown'}.`;
+        }
+        $('dueTodayBanner').classList.toggle('hidden', !(!asset.is_overdue && asset.is_due_today));
+        if (!asset.is_overdue && asset.is_due_today) {
+          $('dueTodayBanner').textContent = `Due back today — assigned to ${asset.active_checkout?.assigned_user || 'unknown'}.`;
+        }
+
+        const statusBadge = asset.is_overdue
+          ? `<span class="badge badge-overdue">Overdue ${asset.days_overdue}d</span>`
+          : `<span class="badge badge-${esc(asset.status)}">${esc(asset.status.replace('_', ' '))}</span>`;
+
+        $('assetCard').innerHTML = `
+          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+            <span class="asset-tag">${esc(asset.asset_tag)}</span>
+            ${statusBadge}
+          </div>
+          <h1 class="asset-title">${esc(asset.name)}</h1>
+          <div class="asset-sub">${esc([asset.brand, asset.model].filter(Boolean).join(' ') || asset.category_name)}</div>
+          <div class="meta-grid">
+            <div class="meta-box">
+              <div class="meta-label">Serial Number</div>
+              <div class="meta-value mono">${esc(asset.serial_number)}</div>
+            </div>
+            <div class="meta-box">
+              <div class="meta-label">Category</div>
+              <div class="meta-value">${esc(asset.category_name)}</div>
+            </div>
+            <div class="meta-box">
+              <div class="meta-label">Location</div>
+              <div class="meta-value">${esc(asset.location)}</div>
+            </div>
+            <div class="meta-box">
+              <div class="meta-label">Condition</div>
+              <div class="meta-value cond-${esc(asset.condition_status)}" style="text-transform:capitalize;">${esc(asset.condition_status)}</div>
+            </div>
+          </div>
+          ${asset.notes ? `<div class="meta-box" style="margin-top:10px;"><div class="meta-label">Notes</div><div style="margin-top:3px;">${esc(asset.notes)}</div></div>` : ''}
+        `;
+
+        // Adaptive Action Panel
+        const actionCard = $('actionCard');
+        if (asset.status === 'available') {
+          actionCard.innerHTML = `
+            <h2 style="margin:0 0 12px;">Check Out This Item</h2>
+            <form id="quickCheckoutForm">
+              <div class="form-row-2">
+                <div class="form-group">
+                  <label for="qUser">Assigned User *</label>
+                  <input id="qUser" required maxlength="120" placeholder="Full name" />
+                </div>
+                <div class="form-group">
+                  <label for="qDept">Department</label>
+                  <input id="qDept" maxlength="100" placeholder="Engineering..." />
+                </div>
+              </div>
+              <div class="form-row-2">
+                <div class="form-group">
+                  <label for="qEmail">Email</label>
+                  <input id="qEmail" type="email" maxlength="160" placeholder="user@example.com" />
+                </div>
+                <div class="form-group">
+                  <label for="qDue">Due Date *</label>
+                  <input id="qDue" type="date" required min="${toDateInput(0)}" value="${toDateInput(7)}" />
+                </div>
+              </div>
+              <div class="form-group">
+                <label for="qPurpose">Purpose / Project *</label>
+                <input id="qPurpose" required maxlength="255" placeholder="Client shoot, field audit..." />
+              </div>
+              <div class="form-group">
+                <label for="qNotes">Checkout Notes</label>
+                <textarea id="qNotes" rows="2" maxlength="2000" placeholder="Accessories verified..."></textarea>
+              </div>
+              <button type="submit" class="btn btn-primary btn-full">Confirm Check Out</button>
+            </form>
+          `;
+          $('quickCheckoutForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            try {
+              const res = await apiFetch(`/assets/${asset.id}/checkout`, {
+                method: 'POST',
+                body: {
+                  assigned_user: $('qUser').value.trim(),
+                  department: $('qDept').value.trim() || null,
+                  assigned_email: $('qEmail').value.trim() || null,
+                  due_at: $('qDue').value,
+                  purpose: $('qPurpose').value.trim(),
+                  checkout_notes: $('qNotes').value.trim() || null,
+                },
+              });
+              showMessage(`Checked out successfully (${res.checkout.checkout_code}).`, 'success');
+              await loadAsset(asset.asset_tag);
+            } catch (err) {
+              showMessage(err.message, 'error');
+            }
+          });
+        } else if (asset.status === 'checked_out' && asset.active_checkout) {
+          const c = asset.active_checkout;
+          actionCard.innerHTML = `
+            <h2 style="margin:0 0 10px;">Active Loan &amp; Return</h2>
+            <div class="loan-summary ${asset.is_overdue ? 'overdue' : ''}">
+              <div><strong>Borrower:</strong> ${esc(c.assigned_user)} (${esc(c.department || 'No dept')})</div>
+              <div><strong>Purpose:</strong> ${esc(c.purpose)}</div>
+              <div><strong>Checked Out:</strong> ${esc(formatDate(c.checked_out_at))}</div>
+              <div><strong>Due Date:</strong> ${esc(formatDate(c.due_at))}</div>
+              <div class="mono" style="font-size:11.5px;margin-top:4px;">Code: ${esc(c.checkout_code)}</div>
+            </div>
+            <form id="quickReturnForm">
+              <div class="form-group">
+                <label for="rCond">Return Condition *</label>
+                <select id="rCond" required>
+                  <option value="excellent">Excellent — Like new</option>
+                  <option value="good" selected>Good — Normal wear</option>
+                  <option value="fair">Fair — Minor wear</option>
+                  <option value="damaged">Damaged — Auto-send to Maintenance</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label for="rNotes">Return Notes</label>
+                <textarea id="rNotes" rows="2" maxlength="2000" placeholder="Inspection notes..."></textarea>
+              </div>
+              <button type="submit" class="btn btn-success btn-full">Complete Return</button>
+            </form>
+            <hr style="border:0;border-top:1px solid var(--border);margin:16px 0;" />
+            <form id="quickExtendForm" style="display:flex;gap:8px;align-items:end;flex-wrap:wrap;">
+              <div class="form-group" style="flex:1;margin:0;min-width:160px;">
+                <label for="extDue">Extend Due Date</label>
+                <input id="extDue" type="date" required value="${toDateInput(3)}" />
+              </div>
+              <button type="submit" class="btn">Extend</button>
+            </form>
+          `;
+          $('quickReturnForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            try {
+              const res = await apiFetch(`/assets/${asset.id}/return`, {
+                method: 'POST',
+                body: {
+                  return_condition: $('rCond').value,
+                  return_notes: $('rNotes').value.trim() || null,
+                },
+              });
+              showMessage(
+                res.auto_flagged_maintenance
+                  ? 'Returned and automatically routed to Maintenance due to condition.'
+                  : 'Item returned and marked Available.',
+                'success'
+              );
+              await loadAsset(asset.asset_tag);
+            } catch (err) {
+              showMessage(err.message, 'error');
+            }
+          });
+          $('quickExtendForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            try {
+              await apiFetch(`/checkouts/${c.id}/extend`, {
+                method: 'PATCH',
+                body: { due_at: $('extDue').value },
+              });
+              showMessage('Due date extended.', 'success');
+              await loadAsset(asset.asset_tag);
+            } catch (err) {
+              showMessage(err.message, 'error');
+            }
+          });
+        } else {
+          actionCard.innerHTML = `
+            <h2 style="margin:0 0 8px;">Item Unavailable (${esc(asset.status)})</h2>
+            <p class="asset-sub" style="margin:0 0 14px;">This asset cannot be checked out while marked <strong>${esc(asset.status)}</strong>.</p>
+            <form id="quickStatusForm">
+              <div class="form-group">
+                <label for="sCond">Updated Condition</label>
+                <select id="sCond">
+                  <option value="excellent" ${asset.condition_status === 'excellent' ? 'selected' : ''}>Excellent</option>
+                  <option value="good" ${asset.condition_status === 'good' ? 'selected' : ''}>Good</option>
+                  <option value="fair" ${asset.condition_status === 'fair' ? 'selected' : ''}>Fair</option>
+                  <option value="damaged" ${asset.condition_status === 'damaged' ? 'selected' : ''}>Damaged</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label for="sNotes">Notes</label>
+                <textarea id="sNotes" rows="2" maxlength="2000">${esc(asset.notes || '')}</textarea>
+              </div>
+              <button type="submit" class="btn btn-primary btn-full">Mark Available</button>
+            </form>
+          `;
+          $('quickStatusForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            try {
+              await apiFetch(`/assets/${asset.id}/maintenance`, {
+                method: 'PATCH',
+                body: {
+                  status: 'available',
+                  condition_status: $('sCond').value,
+                  notes: $('sNotes').value.trim() || null,
+                },
+              });
+              showMessage('Asset marked Available and ready for checkout.', 'success');
+              await loadAsset(asset.asset_tag);
+            } catch (err) {
+              showMessage(err.message, 'error');
+            }
+          });
+        }
+
+        // History Table
+        if (!history || history.length === 0) {
+          $('historyContainer').innerHTML = '<p class="asset-sub" style="margin:0;">No checkout history yet.</p>';
+        } else {
+          $('historyContainer').innerHTML = `
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>Code</th><th>Borrower</th><th>Purpose</th><th>Checked Out</th><th>Due Date</th><th>Returned</th><th>Condition</th></tr></thead>
+                <tbody>
+                  ${history.map((h) => `
+                    <tr>
+                      <td class="mono" style="font-size:12px;">${esc(h.checkout_code)}</td>
+                      <td>${esc(h.assigned_user)}</td>
+                      <td>${esc(h.purpose)}</td>
+                      <td>${esc(formatDate(h.checked_out_at))}</td>
+                      <td>${esc(formatDate(h.due_at))}</td>
+                      <td>${h.returned_at ? esc(formatDate(h.returned_at)) : '<span class="badge badge-checked_out">Active</span>'}</td>
+                      <td>${h.return_condition ? `<span class="cond-${esc(h.return_condition)}" style="text-transform:capitalize;">${esc(h.return_condition)}</span>` : '—'}</td>
+                    </tr>
+                  `).join('')}
+                </tbody>
+              </table>
+            </div>
+          `;
+        }
+      }
+
+      async function loadAsset(tag) {
+        $('loadingText').classList.remove('hidden');
+        $('assetContent').classList.add('hidden');
+        $('lookupCard').classList.add('hidden');
+        try {
+          const data = await apiFetch(`/assets/tag/${encodeURIComponent(tag)}`);
+          $('loadingText').classList.add('hidden');
+          $('assetContent').classList.remove('hidden');
+          renderAsset(data.asset, data.checkout_history);
+        } catch (err) {
+          $('loadingText').classList.add('hidden');
+          $('lookupCard').classList.remove('hidden');
+          showMessage(err.message, 'error');
+        }
+      }
+
+      $('lookupForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const val = $('lookupInput').value.trim();
+        if (!val) return;
+        clearMessage();
+        const url = new URL(window.location.href);
+        url.searchParams.set('tag', val);
+        window.history.replaceState({}, '', url.href);
+        loadAsset(val);
+      });
+
+      const initialTag = getTagFromUrl();
+      if (!initialTag) {
+        $('loadingText').classList.add('hidden');
+        $('lookupCard').classList.remove('hidden');
+      } else {
+        loadAsset(initialTag);
+      }
+    })();
+  </script>
+</body>
+</html>

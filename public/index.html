@@ -1,0 +1,2565 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="api-base" content="" />
+  <title>Equipment &amp; Asset Checkout Tracker</title>
+  <style>
+    :root {
+      --bg: #f4f6f9;
+      --surface: #ffffff;
+      --surface-2: #f8fafc;
+      --surface-hover: #f1f5f9;
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --text: #0f172a;
+      --text-muted: #64748b;
+      --text-subtle: #94a3b8;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --primary-soft: #eff6ff;
+      --green: #059669;
+      --green-soft: #ecfdf5;
+      --green-border: #a7f3d0;
+      --blue: #2563eb;
+      --blue-soft: #eff6ff;
+      --blue-border: #bfdbfe;
+      --amber: #d97706;
+      --amber-soft: #fffbeb;
+      --amber-border: #fde68a;
+      --red: #dc2626;
+      --red-soft: #fef2f2;
+      --red-border: #fecaca;
+      --slate: #475569;
+      --slate-soft: #f1f5f9;
+      --slate-border: #cbd5e1;
+      --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
+      --shadow: 0 6px 20px rgba(15, 23, 42, 0.07);
+      --shadow-lg: 0 18px 40px rgba(15, 23, 42, 0.16);
+      --radius: 12px;
+      --radius-sm: 8px;
+      --font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    html[data-theme="dark"] {
+      --bg: #0b1120;
+      --surface: #111827;
+      --surface-2: #172033;
+      --surface-hover: #1e293b;
+      --border: #243044;
+      --border-strong: #334155;
+      --text: #f1f5f9;
+      --text-muted: #94a3b8;
+      --text-subtle: #64748b;
+      --primary: #3b82f6;
+      --primary-hover: #2563eb;
+      --primary-soft: rgba(59, 130, 246, 0.15);
+      --green: #34d399;
+      --green-soft: rgba(16, 185, 129, 0.14);
+      --green-border: rgba(52, 211, 153, 0.35);
+      --blue: #60a5fa;
+      --blue-soft: rgba(59, 130, 246, 0.14);
+      --blue-border: rgba(96, 165, 250, 0.35);
+      --amber: #fbbf24;
+      --amber-soft: rgba(245, 158, 11, 0.14);
+      --amber-border: rgba(251, 191, 36, 0.35);
+      --red: #f87171;
+      --red-soft: rgba(239, 68, 68, 0.15);
+      --red-border: rgba(248, 113, 113, 0.4);
+      --slate: #cbd5e1;
+      --slate-soft: rgba(148, 163, 184, 0.14);
+      --slate-border: rgba(148, 163, 184, 0.3);
+      --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.3);
+      --shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+      --shadow-lg: 0 22px 48px rgba(0, 0, 0, 0.55);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; }
+    body {
+      font-family: var(--font);
+      background: var(--bg);
+      color: var(--text);
+      font-size: 14px;
+      line-height: 1.45;
+      min-height: 100vh;
+      transition: background 0.2s ease, color 0.2s ease;
+    }
+
+    button, input, select, textarea { font: inherit; color: inherit; }
+    a { color: var(--primary); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+
+    /* Top Bar */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      box-shadow: var(--shadow-sm);
+    }
+    .topbar-inner {
+      max-width: 1440px;
+      margin: 0 auto;
+      padding: 12px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .brand-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #2563eb, #0d9488);
+      color: #fff;
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 15px;
+      letter-spacing: -0.02em;
+      flex-shrink: 0;
+    }
+    .brand-title {
+      font-size: 17px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      line-height: 1.15;
+    }
+    .brand-sub {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .nav-tabs {
+      display: flex;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 3px;
+      gap: 3px;
+    }
+    .nav-tab {
+      border: 0;
+      background: transparent;
+      padding: 6px 14px;
+      border-radius: 7px;
+      font-weight: 600;
+      font-size: 13px;
+      color: var(--text-muted);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .nav-tab.active {
+      background: var(--surface);
+      color: var(--text);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .actor-box {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 4px 8px;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+    .actor-box input {
+      border: 0;
+      background: transparent;
+      width: 96px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text);
+      outline: none;
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 8px 14px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-weight: 600;
+      font-size: 13px;
+      cursor: pointer;
+      transition: background 0.15s, border-color 0.15s, transform 0.05s;
+      white-space: nowrap;
+    }
+    .btn:hover:not(:disabled) { background: var(--surface-hover); border-color: var(--border-strong); }
+    .btn:active:not(:disabled) { transform: translateY(1px); }
+    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+    .btn-primary { background: var(--primary); border-color: var(--primary); color: #fff; }
+    .btn-primary:hover:not(:disabled) { background: var(--primary-hover); border-color: var(--primary-hover); }
+    .btn-success { background: var(--green); border-color: var(--green); color: #fff; }
+    .btn-success:hover:not(:disabled) { filter: brightness(0.93); }
+    .btn-danger { background: var(--red); border-color: var(--red); color: #fff; }
+    .btn-danger:hover:not(:disabled) { filter: brightness(0.93); }
+    .btn-ghost-danger { color: var(--red); border-color: var(--red-border); background: var(--red-soft); }
+    .btn-ghost-danger:hover:not(:disabled) { filter: brightness(0.97); }
+    .btn-sm { padding: 5px 10px; font-size: 12px; border-radius: 7px; }
+    .btn-icon { width: 34px; height: 34px; padding: 0; }
+
+    /* Container */
+    .container {
+      max-width: 1440px;
+      margin: 0 auto;
+      padding: 20px;
+    }
+
+    /* Alert Banners */
+    .api-error-banner {
+      background: var(--red-soft);
+      border: 1px solid var(--red-border);
+      color: var(--red);
+      padding: 12px 16px;
+      border-radius: var(--radius);
+      margin-bottom: 16px;
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      font-weight: 500;
+    }
+    .api-error-banner.show { display: flex; }
+
+    .overdue-banner {
+      background: var(--red-soft);
+      border: 1px solid var(--red-border);
+      border-left: 5px solid var(--red);
+      border-radius: var(--radius);
+      padding: 12px 16px;
+      margin-bottom: 18px;
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .overdue-banner.show { display: flex; }
+    .overdue-banner-text {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      color: var(--red);
+      font-weight: 600;
+    }
+    .pulse-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--red);
+      box-shadow: 0 0 0 0 rgba(220, 38, 38, 0.6);
+      animation: pulse 1.8s infinite;
+      flex-shrink: 0;
+    }
+    @keyframes pulse {
+      0% { box-shadow: 0 0 0 0 rgba(220, 38, 38, 0.55); }
+      70% { box-shadow: 0 0 0 9px rgba(220, 38, 38, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(220, 38, 38, 0); }
+    }
+
+    /* KPI Strip */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+    .kpi-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px 16px;
+      box-shadow: var(--shadow-sm);
+      cursor: pointer;
+      text-align: left;
+      transition: transform 0.12s, border-color 0.15s, box-shadow 0.15s;
+      position: relative;
+      overflow: hidden;
+    }
+    .kpi-card:hover { transform: translateY(-1px); border-color: var(--border-strong); box-shadow: var(--shadow); }
+    .kpi-card.active-filter { border-color: var(--primary); box-shadow: 0 0 0 2px var(--primary-soft); }
+    .kpi-card.kpi-overdue {
+      border-color: var(--red-border);
+      background: linear-gradient(180deg, var(--red-soft) 0%, var(--surface) 100%);
+    }
+    .kpi-card.kpi-overdue.has-items { border-width: 1.5px; border-color: var(--red); }
+    .kpi-card.kpi-overdue.active-filter { box-shadow: 0 0 0 3px var(--red-soft); border-color: var(--red); }
+    .kpi-label {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+    .kpi-value {
+      font-size: 28px;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      margin-top: 4px;
+      line-height: 1.1;
+    }
+    .kpi-sub { font-size: 11.5px; color: var(--text-muted); margin-top: 4px; }
+    .val-green { color: var(--green); }
+    .val-blue { color: var(--blue); }
+    .val-amber { color: var(--amber); }
+    .val-red { color: var(--red); }
+
+    /* Toolbar */
+    .toolbar {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px 14px;
+      margin-bottom: 16px;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .toolbar-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .status-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .pill {
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text-muted);
+      border-radius: 999px;
+      padding: 5px 12px;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.14s;
+    }
+    .pill:hover { border-color: var(--border-strong); color: var(--text); }
+    .pill.active { background: var(--text); border-color: var(--text); color: var(--surface); }
+    .pill.pill-overdue { border-color: var(--red-border); background: var(--red-soft); color: var(--red); }
+    .pill.pill-overdue.active { background: var(--red); border-color: var(--red); color: #fff; }
+    .pill-count {
+      background: rgba(148, 163, 184, 0.22);
+      padding: 1px 7px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+    }
+    .pill.active .pill-count { background: rgba(255, 255, 255, 0.25); }
+
+    .controls-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      flex: 1;
+    }
+    .search-input {
+      flex: 1;
+      min-width: 220px;
+      padding: 8px 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      outline: none;
+    }
+    .search-input:focus { border-color: var(--primary); background: var(--surface); }
+    .filter-select {
+      padding: 8px 10px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      outline: none;
+      font-size: 13px;
+    }
+    .filter-select:focus { border-color: var(--primary); }
+
+    .view-toggle {
+      display: inline-flex;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 2px;
+      gap: 2px;
+    }
+    .view-btn {
+      border: 0;
+      background: transparent;
+      padding: 5px 10px;
+      border-radius: 6px;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--text-muted);
+      cursor: pointer;
+    }
+    .view-btn.active {
+      background: var(--surface);
+      color: var(--text);
+      box-shadow: var(--shadow-sm);
+    }
+
+    /* Badges */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 700;
+      border: 1px solid transparent;
+      white-space: nowrap;
+      text-transform: capitalize;
+    }
+    .badge-available { background: var(--green-soft); color: var(--green); border-color: var(--green-border); }
+    .badge-checked_out { background: var(--blue-soft); color: var(--blue); border-color: var(--blue-border); }
+    .badge-maintenance { background: var(--amber-soft); color: var(--amber); border-color: var(--amber-border); }
+    .badge-retired { background: var(--slate-soft); color: var(--slate); border-color: var(--slate-border); }
+    .badge-overdue { background: var(--red); color: #fff; border-color: var(--red); }
+    .badge-due-today { background: var(--amber-soft); color: var(--amber); border-color: var(--amber-border); }
+    .badge-cat {
+      background: var(--surface-2);
+      border-color: var(--border);
+      color: var(--text);
+      font-weight: 600;
+    }
+    .cat-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+    .cond-excellent { color: var(--green); font-weight: 600; }
+    .cond-good { color: var(--blue); font-weight: 600; }
+    .cond-fair { color: var(--amber); font-weight: 600; }
+    .cond-damaged { color: var(--red); font-weight: 700; }
+
+    /* Grid View */
+    .asset-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(330px, 1fr));
+      gap: 14px;
+    }
+    .asset-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-top: 4px solid var(--border-strong);
+      border-radius: var(--radius);
+      padding: 15px;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      transition: transform 0.12s, box-shadow 0.15s;
+    }
+    .asset-card:hover { transform: translateY(-1px); box-shadow: var(--shadow); }
+    .asset-card.is-overdue {
+      border-color: var(--red-border);
+      border-top-color: var(--red);
+      border-left: 4px solid var(--red);
+      background: linear-gradient(180deg, var(--red-soft) 0%, var(--surface) 44%);
+    }
+    .card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+    }
+    .card-meta-stack { flex: 1; min-width: 0; }
+    .card-tag-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-bottom: 5px;
+    }
+    .mono { font-family: var(--mono); }
+    .asset-tag {
+      font-family: var(--mono);
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text);
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      padding: 2px 7px;
+      border-radius: 6px;
+    }
+    .card-title {
+      font-size: 15px;
+      font-weight: 700;
+      margin: 0;
+      line-height: 1.25;
+      color: var(--text);
+    }
+    .card-sub {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    /* Always white background + quiet zone so phone cameras scan QR cleanly in dark mode */
+    .qr-link-box {
+      width: 72px;
+      height: 72px;
+      flex-shrink: 0;
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      padding: 4px;
+      display: grid;
+      place-items: center;
+      transition: transform 0.12s, box-shadow 0.12s;
+    }
+    .qr-link-box:hover { transform: scale(1.06); box-shadow: var(--shadow); }
+    .qr-link-box svg { width: 100%; height: 100%; display: block; }
+
+    .qr-thumb {
+      width: 44px;
+      height: 44px;
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      padding: 3px;
+      display: inline-grid;
+      place-items: center;
+      vertical-align: middle;
+    }
+    .qr-thumb svg { width: 100%; height: 100%; display: block; }
+
+    .card-details {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 6px 10px;
+      font-size: 12px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 9px 10px;
+    }
+    .card-detail-label { color: var(--text-muted); font-size: 11px; }
+    .card-detail-value { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+    .card-loan-box {
+      background: var(--blue-soft);
+      border: 1px solid var(--blue-border);
+      border-radius: var(--radius-sm);
+      padding: 8px 10px;
+      font-size: 12px;
+    }
+    .card-loan-box.overdue {
+      background: var(--red-soft);
+      border-color: var(--red-border);
+    }
+    .card-loan-title { font-weight: 700; display: flex; justify-content: space-between; gap: 6px; }
+    .card-loan-meta { color: var(--text-muted); margin-top: 2px; font-size: 11.5px; }
+
+    .card-actions {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-top: auto;
+      padding-top: 4px;
+      border-top: 1px solid var(--border);
+    }
+
+    /* Table View */
+    .table-wrap {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow-sm);
+      overflow-x: auto;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 980px;
+    }
+    th {
+      text-align: left;
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+      background: var(--surface-2);
+      padding: 11px 12px;
+      border-bottom: 1px solid var(--border);
+      white-space: nowrap;
+    }
+    td {
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: middle;
+      font-size: 13px;
+    }
+    tbody tr:last-child td { border-bottom: 0; }
+    tbody tr:hover { background: var(--surface-hover); }
+    tbody tr.row-overdue {
+      background: var(--red-soft);
+    }
+    tbody tr.row-overdue td:first-child {
+      box-shadow: inset 4px 0 0 var(--red);
+    }
+    tbody tr.row-overdue:hover { filter: brightness(0.98); }
+    .row-actions { display: flex; gap: 5px; flex-wrap: nowrap; }
+    .cell-main { font-weight: 700; color: var(--text); }
+    .cell-sub { font-size: 11.5px; color: var(--text-muted); }
+
+    .empty-state {
+      background: var(--surface);
+      border: 1px dashed var(--border-strong);
+      border-radius: var(--radius);
+      padding: 46px 20px;
+      text-align: center;
+      color: var(--text-muted);
+    }
+    .empty-state h3 { margin: 0 0 6px; color: var(--text); }
+    .hidden { display: none !important; }
+
+    /* Result summary line */
+    .list-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+      font-size: 12.5px;
+      color: var(--text-muted);
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    /* Modals (with flex/min-height:0 scroll fix baked in) */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.58);
+      backdrop-filter: blur(2px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 100;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      box-shadow: var(--shadow-lg);
+      width: 100%;
+      max-width: 600px;
+      max-height: 92vh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    .modal-card.modal-lg { max-width: 780px; }
+    .modal-card.modal-sm { max-width: 440px; }
+    .modal-card > form {
+      display: flex;
+      flex-direction: column;
+      flex: 1 1 auto;
+      min-height: 0;
+    }
+    .modal-header {
+      padding: 15px 20px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-shrink: 0;
+    }
+    .modal-header h2 { margin: 0; font-size: 17px; }
+    .modal-body {
+      padding: 18px 20px;
+      flex: 1 1 auto;
+      min-height: 0;
+      overflow-y: auto;
+    }
+    .modal-footer {
+      padding: 12px 20px;
+      border-top: 1px solid var(--border);
+      background: var(--surface-2);
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+      flex-wrap: wrap;
+      flex-shrink: 0;
+    }
+
+    /* Form Controls */
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+    .form-group { display: flex; flex-direction: column; gap: 5px; }
+    .form-group.full { grid-column: 1 / -1; }
+    .form-group label { font-size: 12px; font-weight: 600; color: var(--text-muted); }
+    .form-group input,
+    .form-group select,
+    .form-group textarea {
+      padding: 8px 10px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      outline: none;
+    }
+    .form-group input:focus,
+    .form-group select:focus,
+    .form-group textarea:focus { border-color: var(--primary); background: var(--surface); }
+    .form-hint { font-size: 11px; color: var(--text-muted); }
+    .form-error {
+      background: var(--red-soft);
+      border: 1px solid var(--red-border);
+      color: var(--red);
+      padding: 9px 12px;
+      border-radius: var(--radius-sm);
+      font-size: 12.5px;
+      margin-bottom: 12px;
+      display: none;
+    }
+    .form-error.show { display: block; }
+    .warning-note {
+      background: var(--amber-soft);
+      border: 1px solid var(--amber-border);
+      color: var(--amber);
+      padding: 9px 12px;
+      border-radius: var(--radius-sm);
+      font-size: 12px;
+      font-weight: 600;
+      margin-top: 10px;
+      display: none;
+    }
+    .warning-note.show { display: block; }
+    .checkbox-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 6px;
+      font-size: 13px;
+      font-weight: 500;
+    }
+
+    /* QR Sticker Preview */
+    .qr-sticker {
+      background: #ffffff;
+      color: #0f172a;
+      border: 2px solid #0f172a;
+      border-radius: 12px;
+      overflow: hidden;
+      max-width: 340px;
+      margin: 0 auto 14px;
+    }
+    .qr-sticker-bar {
+      padding: 8px 14px;
+      color: #ffffff;
+      font-weight: 800;
+      font-size: 12px;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      display: flex;
+      justify-content: space-between;
+    }
+    .qr-sticker-body {
+      padding: 16px;
+      text-align: center;
+    }
+    .qr-sticker-svg {
+      width: 210px;
+      height: 210px;
+      margin: 0 auto 10px;
+      background: #ffffff;
+    }
+    .qr-sticker-svg svg { width: 100%; height: 100%; display: block; }
+    .qr-sticker-tag { font-family: var(--mono); font-size: 20px; font-weight: 800; }
+    .qr-sticker-name { font-weight: 700; font-size: 14px; margin-top: 2px; }
+    .qr-sticker-serial { font-family: var(--mono); font-size: 11.5px; color: #475569; margin-top: 4px; }
+    .qr-url-row {
+      display: flex;
+      gap: 6px;
+      margin-top: 8px;
+    }
+    .qr-url-row input {
+      flex: 1;
+      font-family: var(--mono);
+      font-size: 12px;
+      padding: 7px 10px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+    }
+
+    /* Details & Audit Timeline */
+    .detail-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+    .detail-box {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 9px 11px;
+    }
+    .section-heading {
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+      margin: 16px 0 8px;
+    }
+    .timeline { display: flex; flex-direction: column; gap: 8px; }
+    .timeline-item {
+      border-left: 3px solid var(--primary);
+      background: var(--surface-2);
+      padding: 8px 12px;
+      border-radius: 0 8px 8px 0;
+      font-size: 12.5px;
+    }
+    .timeline-top { display: flex; justify-content: space-between; gap: 8px; font-weight: 700; }
+    .timeline-meta { font-size: 11.5px; color: var(--text-muted); margin-top: 2px; }
+
+    /* Toast */
+    .toast-stack {
+      position: fixed;
+      right: 18px;
+      bottom: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      z-index: 200;
+      max-width: 360px;
+    }
+    .toast {
+      background: #0f172a;
+      color: #f8fafc;
+      padding: 10px 14px;
+      border-radius: 10px;
+      box-shadow: var(--shadow-lg);
+      font-size: 13px;
+      font-weight: 500;
+      border-left: 4px solid var(--primary);
+    }
+    .toast.success { border-left-color: #10b981; }
+    .toast.error { border-left-color: #ef4444; }
+    .toast.warning { border-left-color: #f59e0b; }
+
+    /* Responsive */
+    @media (max-width: 1120px) {
+      .kpi-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    }
+    @media (max-width: 680px) {
+      .container { padding: 14px; }
+      .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .form-grid, .detail-grid { grid-template-columns: 1fr; }
+      .asset-grid { grid-template-columns: 1fr; }
+      .actor-box { display: none; }
+    }
+
+    /* Print only the QR label sticker */
+    @media print {
+      body > *:not(#qrModal) { display: none !important; }
+      #qrModal {
+        position: static !important;
+        background: transparent !important;
+        display: block !important;
+        padding: 0 !important;
+      }
+      #qrModal .modal-card {
+        box-shadow: none !important;
+        border: 0 !important;
+        max-height: none !important;
+        overflow: visible !important;
+      }
+      #qrModal .modal-header,
+      #qrModal .modal-footer,
+      #qrModal .no-print { display: none !important; }
+      #qrModal .modal-body { overflow: visible !important; padding: 0 !important; }
+    }
+  </style>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/2.0.4/qrcode.min.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="brand-icon">AT</div>
+        <div>
+          <div class="brand-title">AssetTrack</div>
+          <div class="brand-sub">Equipment &amp; Asset Checkout Tracker</div>
+        </div>
+      </div>
+
+      <nav class="nav-tabs" aria-label="Primary view">
+        <button type="button" class="nav-tab active" data-tab="inventory">Inventory</button>
+        <button type="button" class="nav-tab" data-tab="checkouts">Checkout History</button>
+      </nav>
+
+      <div class="topbar-actions">
+        <label class="actor-box" title="Recorded in audit logs (X-Actor header)">
+          <span>Operator:</span>
+          <input type="text" id="actorInput" maxlength="60" placeholder="store.desk" />
+        </label>
+        <button type="button" class="btn btn-icon" id="themeToggleBtn" title="Toggle Dark Mode" aria-label="Toggle dark mode">🌙</button>
+        <button type="button" class="btn btn-primary" id="addAssetBtn">+ Add Asset</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="api-error-banner" id="apiErrorBanner">
+      <span id="apiErrorText"></span>
+      <button type="button" class="btn btn-sm" id="retryLoadBtn">Retry</button>
+    </div>
+
+    <div class="overdue-banner" id="overdueBanner">
+      <div class="overdue-banner-text">
+        <span class="pulse-dot"></span>
+        <span id="overdueBannerText"></span>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <button type="button" class="btn btn-danger btn-sm" id="viewOverdueBtn">Show Overdue Only</button>
+      </div>
+    </div>
+
+    <!-- KPI Strip -->
+    <section class="kpi-grid" aria-label="Inventory metrics">
+      <button type="button" class="kpi-card" data-kpi-status="all">
+        <div class="kpi-label">Total Assets</div>
+        <div class="kpi-value" id="kpiTotal">—</div>
+        <div class="kpi-sub" id="kpiValue">Value: —</div>
+      </button>
+      <button type="button" class="kpi-card" data-kpi-status="available">
+        <div class="kpi-label">Available</div>
+        <div class="kpi-value val-green" id="kpiAvailable">—</div>
+        <div class="kpi-sub">Ready for checkout</div>
+      </button>
+      <button type="button" class="kpi-card" data-kpi-status="checked_out">
+        <div class="kpi-label">Checked Out</div>
+        <div class="kpi-value val-blue" id="kpiCheckedOut">—</div>
+        <div class="kpi-sub" id="kpiDueToday">0 due today</div>
+      </button>
+      <button type="button" class="kpi-card" data-kpi-status="maintenance">
+        <div class="kpi-label">Maintenance</div>
+        <div class="kpi-value val-amber" id="kpiMaintenance">—</div>
+        <div class="kpi-sub" id="kpiDamaged">0 damaged</div>
+      </button>
+      <button type="button" class="kpi-card kpi-overdue" id="kpiOverdueCard" data-kpi-status="overdue">
+        <div class="kpi-label">
+          <span>Overdue</span>
+          <span class="pulse-dot hidden" id="kpiOverdueDot"></span>
+        </div>
+        <div class="kpi-value val-red" id="kpiOverdue">—</div>
+        <div class="kpi-sub">Click to highlight overdue</div>
+      </button>
+      <button type="button" class="kpi-card" data-kpi-status="retired">
+        <div class="kpi-label">Total Loans</div>
+        <div class="kpi-value" id="kpiTotalCheckouts">—</div>
+        <div class="kpi-sub" id="kpiDamagedReturns">0 damaged returns</div>
+      </button>
+    </section>
+
+    <!-- INVENTORY SECTION -->
+    <section id="inventorySection">
+      <div class="toolbar">
+        <div class="toolbar-row">
+          <div class="status-pills" id="statusPills">
+            <button type="button" class="pill active" data-status="all">All <span class="pill-count" id="cntAll">0</span></button>
+            <button type="button" class="pill pill-overdue" data-status="overdue">Overdue <span class="pill-count" id="cntOverdue">0</span></button>
+            <button type="button" class="pill" data-status="available">Available <span class="pill-count" id="cntAvailable">0</span></button>
+            <button type="button" class="pill" data-status="checked_out">Checked Out <span class="pill-count" id="cntCheckedOut">0</span></button>
+            <button type="button" class="pill" data-status="maintenance">Maintenance <span class="pill-count" id="cntMaintenance">0</span></button>
+            <button type="button" class="pill" data-status="retired">Retired <span class="pill-count" id="cntRetired">0</span></button>
+          </div>
+
+          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+            <div class="view-toggle" role="group" aria-label="View mode">
+              <button type="button" class="view-btn active" data-view="grid">Grid</button>
+              <button type="button" class="view-btn" data-view="table">Table</button>
+            </div>
+            <button type="button" class="btn btn-sm" id="exportAssetsBtn">Export CSV</button>
+          </div>
+        </div>
+
+        <div class="toolbar-row">
+          <div class="controls-group">
+            <input type="search" class="search-input" id="searchInput" placeholder="Search tag, serial number, name, brand, location, or borrower..." />
+            <div style="display:flex;gap:4px;align-items:center;">
+              <select class="filter-select" id="categoryFilter" aria-label="Filter by category">
+                <option value="all">All Categories</option>
+              </select>
+              <button type="button" class="btn btn-sm btn-icon" id="addCategoryBtn" title="Add category">+</button>
+            </div>
+            <select class="filter-select" id="conditionFilter" aria-label="Filter by condition">
+              <option value="all">All Conditions</option>
+              <option value="excellent">Excellent</option>
+              <option value="good">Good</option>
+              <option value="fair">Fair</option>
+              <option value="damaged">Damaged</option>
+            </select>
+            <select class="filter-select" id="sortSelect" aria-label="Sort assets">
+              <option value="status">Sort: Overdue &amp; Status</option>
+              <option value="overdue">Sort: Most Overdue</option>
+              <option value="due">Sort: Due Soonest</option>
+              <option value="tag">Sort: Asset Tag</option>
+              <option value="name">Sort: Name (A–Z)</option>
+              <option value="newest">Sort: Newest Added</option>
+              <option value="cost">Sort: Highest Value</option>
+            </select>
+            <button type="button" class="btn btn-sm" id="resetFiltersBtn">Reset</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="list-meta">
+        <span id="inventoryCountText">Loading inventory...</span>
+        <span>Tip: Click any item's QR code to open its dedicated checkout/return page.</span>
+      </div>
+
+      <div id="assetGrid" class="asset-grid"></div>
+      <div id="assetTableWrap" class="table-wrap hidden">
+        <table>
+          <thead>
+            <tr>
+              <th>QR</th>
+              <th>Asset &amp; Tag</th>
+              <th>Serial Number</th>
+              <th>Category</th>
+              <th>Status</th>
+              <th>Condition</th>
+              <th>Borrower / Due Date</th>
+              <th>Location</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="assetTableBody"></tbody>
+        </table>
+      </div>
+      <div id="inventoryEmpty" class="empty-state hidden">
+        <h3>No matching equipment found</h3>
+        <p>Try adjusting your search or status filter, or add a new asset to the tracker.</p>
+      </div>
+    </section>
+
+    <!-- CHECKOUT HISTORY SECTION -->
+    <section id="checkoutsSection" class="hidden">
+      <div class="toolbar">
+        <div class="toolbar-row">
+          <div class="status-pills" id="checkoutStatePills">
+            <button type="button" class="pill active" data-state="all">All Loans</button>
+            <button type="button" class="pill pill-overdue" data-state="overdue">Overdue</button>
+            <button type="button" class="pill" data-state="active">Active</button>
+            <button type="button" class="pill" data-state="returned">Returned</button>
+          </div>
+          <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;flex:1;justify-content:flex-end;">
+            <input type="search" class="search-input" style="max-width:340px;" id="checkoutSearchInput" placeholder="Search checkout code, borrower, dept, tag..." />
+            <button type="button" class="btn btn-sm" id="exportCheckoutsBtn">Export Checkouts CSV</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="list-meta">
+        <span id="checkoutsCountText">Loading checkout history...</span>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Code</th>
+              <th>Asset</th>
+              <th>Assigned User</th>
+              <th>Purpose</th>
+              <th>Checked Out</th>
+              <th>Due Date</th>
+              <th>Returned</th>
+              <th>Return Condition</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="checkoutsTableBody"></tbody>
+        </table>
+      </div>
+      <div id="checkoutsEmpty" class="empty-state hidden">
+        <h3>No checkout records match this filter</h3>
+        <p>Check out an available item to start building history.</p>
+      </div>
+    </section>
+  </main>
+
+  <!-- ADD / EDIT ASSET MODAL -->
+  <div class="modal-backdrop" id="assetModal" aria-hidden="true">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 id="assetModalTitle">Add Equipment Asset</h2>
+        <button type="button" class="btn btn-sm btn-icon" data-close-modal="assetModal" aria-label="Close">✕</button>
+      </div>
+      <form id="assetForm">
+        <div class="modal-body">
+          <div class="form-error" id="assetFormError"></div>
+          <input type="hidden" id="assetIdField" />
+          <div class="form-grid">
+            <div class="form-group full">
+              <label for="assetName">Asset Name *</label>
+              <input type="text" id="assetName" required maxlength="150" placeholder="e.g., Dell XPS 15 Workstation" />
+            </div>
+            <div class="form-group">
+              <label for="assetSerial">Serial Number *</label>
+              <input type="text" id="assetSerial" required maxlength="100" placeholder="e.g., SN-DLX15-99401" />
+            </div>
+            <div class="form-group">
+              <label for="assetTag">Asset Tag (optional)</label>
+              <input type="text" id="assetTag" maxlength="32" placeholder="Auto-generated if blank" />
+              <span class="form-hint" id="assetTagHint">Letters, numbers, and hyphens only.</span>
+            </div>
+            <div class="form-group">
+              <label for="assetCategory">Category *</label>
+              <select id="assetCategory" required></select>
+            </div>
+            <div class="form-group">
+              <label for="assetLocation">Storage Location *</label>
+              <input type="text" id="assetLocation" maxlength="120" value="Main Equipment Room" />
+            </div>
+            <div class="form-group">
+              <label for="assetBrand">Brand</label>
+              <input type="text" id="assetBrand" maxlength="80" placeholder="e.g., Dell, Sony, Fluke" />
+            </div>
+            <div class="form-group">
+              <label for="assetModel">Model</label>
+              <input type="text" id="assetModel" maxlength="100" placeholder="e.g., XPS 15 9530" />
+            </div>
+            <div class="form-group" id="assetInitialStatusGroup">
+              <label for="assetStatus">Initial Status</label>
+              <select id="assetStatus">
+                <option value="available">Available</option>
+                <option value="maintenance">Maintenance</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="assetCondition">Condition</label>
+              <select id="assetCondition">
+                <option value="excellent">Excellent</option>
+                <option value="good" selected>Good</option>
+                <option value="fair">Fair</option>
+                <option value="damaged">Damaged</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="assetPurchaseDate">Purchase Date</label>
+              <input type="date" id="assetPurchaseDate" />
+            </div>
+            <div class="form-group">
+              <label for="assetPurchaseCost">Purchase Cost (USD)</label>
+              <input type="number" id="assetPurchaseCost" min="0" step="0.01" placeholder="0.00" />
+            </div>
+            <div class="form-group full">
+              <label for="assetNotes">Notes &amp; Included Accessories</label>
+              <textarea id="assetNotes" rows="3" maxlength="2000" placeholder="Chargers, cables, batteries, calibration notes..."></textarea>
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn" data-close-modal="assetModal">Cancel</button>
+          <button type="submit" class="btn btn-primary" id="assetSaveBtn">Save Asset</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- CHECKOUT MODAL -->
+  <div class="modal-backdrop" id="checkoutModal" aria-hidden="true">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2>Check Out Equipment</h2>
+        <button type="button" class="btn btn-sm btn-icon" data-close-modal="checkoutModal" aria-label="Close">✕</button>
+      </div>
+      <form id="checkoutForm">
+        <div class="modal-body">
+          <div class="form-error" id="checkoutFormError"></div>
+          <input type="hidden" id="checkoutAssetId" />
+          <div id="checkoutAssetBanner" style="background:var(--surface-2);border:1px solid var(--border);border-radius:8px;padding:10px 12px;margin-bottom:14px;"></div>
+          <div class="form-grid">
+            <div class="form-group">
+              <label for="coUser">Assigned User *</label>
+              <input type="text" id="coUser" required maxlength="120" placeholder="Full name" />
+            </div>
+            <div class="form-group">
+              <label for="coEmail">Email</label>
+              <input type="email" id="coEmail" maxlength="160" placeholder="user@example.com" />
+            </div>
+            <div class="form-group">
+              <label for="coDepartment">Department</label>
+              <input type="text" id="coDepartment" maxlength="100" placeholder="Engineering, Media..." />
+            </div>
+            <div class="form-group">
+              <label for="coDueDate">Due Date *</label>
+              <input type="date" id="coDueDate" required />
+              <span class="form-hint">Due by 11:59 PM on the selected date.</span>
+            </div>
+            <div class="form-group full">
+              <label for="coPurpose">Purpose / Project *</label>
+              <input type="text" id="coPurpose" required maxlength="255" placeholder="e.g., Client demo, Nakuru site audit..." />
+            </div>
+            <div class="form-group full">
+              <label for="coNotes">Checkout Notes</label>
+              <textarea id="coNotes" rows="2" maxlength="2000" placeholder="Pre-checkout accessories verified..."></textarea>
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn" data-close-modal="checkoutModal">Cancel</button>
+          <button type="submit" class="btn btn-primary" id="checkoutSubmitBtn">Confirm Check Out</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- RETURN MODAL -->
+  <div class="modal-backdrop" id="returnModal" aria-hidden="true">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2>Record Equipment Return</h2>
+        <button type="button" class="btn btn-sm btn-icon" data-close-modal="returnModal" aria-label="Close">✕</button>
+      </div>
+      <form id="returnForm">
+        <div class="modal-body">
+          <div class="form-error" id="returnFormError"></div>
+          <input type="hidden" id="returnAssetId" />
+          <div id="returnAssetBanner" style="background:var(--surface-2);border:1px solid var(--border);border-radius:8px;padding:10px 12px;margin-bottom:14px;"></div>
+          <div class="form-grid">
+            <div class="form-group full">
+              <label for="retCondition">Return Condition *</label>
+              <select id="retCondition" required>
+                <option value="excellent">Excellent — Like new</option>
+                <option value="good" selected>Good — Normal wear</option>
+                <option value="fair">Fair — Minor wear / missing minor accessory</option>
+                <option value="damaged">Damaged — Requires inspection / repair</option>
+              </select>
+              <div class="warning-note" id="damagedWarning">
+                ⚠ Damaged returns are automatically routed to <strong>Maintenance</strong> so they cannot be checked out again until cleared.
+              </div>
+            </div>
+            <div class="form-group full">
+              <label for="retNotes">Return Inspection Notes</label>
+              <textarea id="retNotes" rows="3" maxlength="2000" placeholder="Note any scratches, missing chargers, battery issues..."></textarea>
+            </div>
+            <div class="form-group full">
+              <label class="checkbox-row">
+                <input type="checkbox" id="retSendMaintenance" />
+                <span>Send to Maintenance after return (even if not marked damaged)</span>
+              </label>
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn" data-close-modal="returnModal">Cancel</button>
+          <button type="submit" class="btn btn-success" id="returnSubmitBtn">Complete Return</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MAINTENANCE / STATUS MODAL -->
+  <div class="modal-backdrop" id="maintenanceModal" aria-hidden="true">
+    <div class="modal-card modal-sm">
+      <div class="modal-header">
+        <h2>Update Asset Status</h2>
+        <button type="button" class="btn btn-sm btn-icon" data-close-modal="maintenanceModal" aria-label="Close">✕</button>
+      </div>
+      <form id="maintenanceForm">
+        <div class="modal-body">
+          <div class="form-error" id="maintenanceFormError"></div>
+          <input type="hidden" id="maintAssetId" />
+          <div id="maintAssetLabel" style="font-weight:700;margin-bottom:12px;"></div>
+          <div class="form-grid">
+            <div class="form-group full">
+              <label for="maintStatus">Target Status *</label>
+              <select id="maintStatus" required>
+                <option value="available">Available (Ready for Checkout)</option>
+                <option value="maintenance">Maintenance (Under Repair / Inspection)</option>
+                <option value="retired">Retired (Decommissioned)</option>
+              </select>
+            </div>
+            <div class="form-group full">
+              <label for="maintCondition">Current Condition</label>
+              <select id="maintCondition">
+                <option value="excellent">Excellent</option>
+                <option value="good">Good</option>
+                <option value="fair">Fair</option>
+                <option value="damaged">Damaged</option>
+              </select>
+            </div>
+            <div class="form-group full">
+              <label for="maintNotes">Status / Maintenance Notes</label>
+              <textarea id="maintNotes" rows="3" maxlength="2000" placeholder="Repair ticket, calibration update, or reason..."></textarea>
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn" data-close-modal="maintenanceModal">Cancel</button>
+          <button type="submit" class="btn btn-primary" id="maintSubmitBtn">Update Status</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- EXTEND DUE DATE MODAL -->
+  <div class="modal-backdrop" id="extendModal" aria-hidden="true">
+    <div class="modal-card modal-sm">
+      <div class="modal-header">
+        <h2>Extend Due Date</h2>
+        <button type="button" class="btn btn-sm btn-icon" data-close-modal="extendModal" aria-label="Close">✕</button>
+      </div>
+      <form id="extendForm">
+        <div class="modal-body">
+          <div class="form-error" id="extendFormError"></div>
+          <input type="hidden" id="extendCheckoutId" />
+          <div id="extendLabel" style="font-size:13px;margin-bottom:12px;"></div>
+          <div class="form-group" style="margin-bottom:12px;">
+            <label for="extendDueDate">New Due Date *</label>
+            <input type="date" id="extendDueDate" required />
+          </div>
+          <div class="form-group">
+            <label for="extendReason">Reason</label>
+            <input type="text" id="extendReason" maxlength="255" placeholder="e.g., Project extended 3 days" />
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn" data-close-modal="extendModal">Cancel</button>
+          <button type="submit" class="btn btn-primary">Save Extension</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- QR STICKER MODAL -->
+  <div class="modal-backdrop" id="qrModal" aria-hidden="true">
+    <div class="modal-card modal-sm">
+      <div class="modal-header">
+        <h2>Asset QR Code Label</h2>
+        <button type="button" class="btn btn-sm btn-icon" data-close-modal="qrModal" aria-label="Close">✕</button>
+      </div>
+      <div class="modal-body">
+        <div id="qrStickerArea" class="qr-sticker">
+          <div class="qr-sticker-bar" id="qrStickerBar">
+            <span>ASSETTRACK</span>
+            <span id="qrStickerCat"></span>
+          </div>
+          <div class="qr-sticker-body">
+            <div class="qr-sticker-svg" id="qrStickerSvg"></div>
+            <div class="qr-sticker-tag" id="qrStickerTag"></div>
+            <div class="qr-sticker-name" id="qrStickerName"></div>
+            <div class="qr-sticker-serial" id="qrStickerSerial"></div>
+          </div>
+        </div>
+        <div class="no-print">
+          <label style="font-size:12px;font-weight:600;color:var(--text-muted);">Encoded Checkout Page URL</label>
+          <div class="qr-url-row">
+            <input type="text" id="qrUrlInput" readonly />
+            <button type="button" class="btn btn-sm" id="copyQrUrlBtn">Copy</button>
+          </div>
+          <p class="form-hint" style="margin-top:8px;">
+            Scanning with a phone opens this item's dedicated checkout/return page. For phone testing on local Wi-Fi, set <code>APP_BASE_URL</code> in <code>.env</code> to your computer's LAN IP.
+          </p>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn" data-close-modal="qrModal">Close</button>
+        <a class="btn" id="openQrPageLink" href="#">Open Checkout Page</a>
+        <button type="button" class="btn btn-primary" id="printQrBtn">Print Label</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ASSET DETAILS & AUDIT LOG MODAL -->
+  <div class="modal-backdrop" id="detailModal" aria-hidden="true">
+    <div class="modal-card modal-lg">
+      <div class="modal-header">
+        <h2 id="detailModalTitle">Asset Details</h2>
+        <button type="button" class="btn btn-sm btn-icon" data-close-modal="detailModal" aria-label="Close">✕</button>
+      </div>
+      <div class="modal-body" id="detailModalBody"></div>
+      <div class="modal-footer">
+        <button type="button" class="btn" data-close-modal="detailModal">Close</button>
+        <a class="btn btn-primary" id="detailOpenPageBtn" href="#">Open Checkout Page</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- ADD CATEGORY MODAL -->
+  <div class="modal-backdrop" id="categoryModal" aria-hidden="true">
+    <div class="modal-card modal-sm">
+      <div class="modal-header">
+        <h2>Add Asset Category</h2>
+        <button type="button" class="btn btn-sm btn-icon" data-close-modal="categoryModal" aria-label="Close">✕</button>
+      </div>
+      <form id="categoryForm">
+        <div class="modal-body">
+          <div class="form-error" id="categoryFormError"></div>
+          <div class="form-grid">
+            <div class="form-group full">
+              <label for="catName">Category Name *</label>
+              <input type="text" id="catName" required maxlength="60" placeholder="e.g., Drones &amp; Robotics" />
+            </div>
+            <div class="form-group">
+              <label for="catPrefix">Tag Prefix (2–6 chars) *</label>
+              <input type="text" id="catPrefix" required maxlength="6" placeholder="e.g., DRN" style="text-transform:uppercase;" />
+            </div>
+            <div class="form-group">
+              <label for="catColor">Badge Color *</label>
+              <input type="color" id="catColor" value="#2563EB" style="height:38px;padding:2px;" />
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn" data-close-modal="categoryModal">Cancel</button>
+          <button type="submit" class="btn btn-primary">Create Category</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="toast-stack" id="toastStack" aria-live="polite"></div>
+
+  <script>
+    (() => {
+      'use strict';
+
+      // ------------------------------------------------------------------
+      // API Base URL Resolution (works on localhost:5000, Live Server & Prod)
+      // ------------------------------------------------------------------
+      function resolveApiBaseUrl() {
+        if (window.ASSETTRACK_API_URL) {
+          return String(window.ASSETTRACK_API_URL).replace(/\/+$/, '');
+        }
+        const meta = document.querySelector('meta[name="api-base"]')?.content?.trim();
+        if (meta) return meta.replace(/\/+$/, '');
+        const { protocol, port, origin } = window.location;
+        const isStaticDevServer = port === '5500' || port === '5501' || port === '5173';
+        if (protocol.startsWith('http') && !isStaticDevServer) {
+          return `${origin}/api`;
+        }
+        return 'http://localhost:5000/api';
+      }
+
+      const API_BASE = resolveApiBaseUrl();
+      const IS_STATIC_DEV = ['5500', '5501', '5173'].includes(window.location.port);
+
+      // State
+      const state = {
+        tab: 'inventory',
+        viewMode: localStorage.getItem('assettrack_view') || 'grid',
+        status: 'all',
+        category_id: 'all',
+        condition: 'all',
+        sort: 'status',
+        q: '',
+        checkoutState: 'all',
+        checkoutQ: '',
+        categories: [],
+        assets: [],
+        checkouts: [],
+        activeQrAssetId: null,
+      };
+
+      // ------------------------------------------------------------------
+      // Helpers
+      // ------------------------------------------------------------------
+      const $ = (id) => document.getElementById(id);
+
+      function esc(val) {
+        return String(val ?? '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      function getActor() {
+        return ($('actorInput').value || localStorage.getItem('assettrack_actor') || 'store.desk').trim();
+      }
+
+      function buildLocalCheckoutHref(assetTag) {
+        return new URL(`checkout.html?tag=${encodeURIComponent(assetTag)}`, window.location.href).href;
+      }
+
+      function getQrEncodedUrl(asset) {
+        const backendUrl = asset.qr_url || '';
+        const backendIsLocal = /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?\//i.test(backendUrl);
+        if (IS_STATIC_DEV && (!backendUrl || backendIsLocal)) {
+          return buildLocalCheckoutHref(asset.asset_tag);
+        }
+        return backendUrl || buildLocalCheckoutHref(asset.asset_tag);
+      }
+
+      function generateQrSvg(text, cellSize = 4, margin = 2) {
+        if (typeof window.qrcode !== 'function') {
+          return '<div style="font-size:9px;color:#64748b;text-align:center;">QR N/A</div>';
+        }
+        const qr = window.qrcode(0, 'M');
+        qr.addData(text);
+        qr.make();
+        return qr.createSvgTag({ cellSize, margin, scalable: true });
+      }
+
+      function parseDbDate(val) {
+        if (!val) return null;
+        if (val instanceof Date) return val;
+        const d = new Date(val);
+        return Number.isNaN(d.getTime()) ? null : d;
+      }
+
+      function formatDate(val) {
+        const d = parseDbDate(val);
+        if (!d) return '—';
+        return d.toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' });
+      }
+
+      function formatDateTime(val) {
+        const d = parseDbDate(val);
+        if (!d) return '—';
+        return d.toLocaleString(undefined, {
+          month: 'short',
+          day: 'numeric',
+          year: 'numeric',
+          hour: '2-digit',
+          minute: '2-digit',
+        });
+      }
+
+      function toLocalDateInput(val) {
+        const d = parseDbDate(val) || new Date();
+        const y = d.getFullYear();
+        const m = String(d.getMonth() + 1).padStart(2, '0');
+        const day = String(d.getDate()).padStart(2, '0');
+        return `${y}-${m}-${day}`;
+      }
+
+      function defaultFutureDate(daysAhead = 7) {
+        const d = new Date();
+        d.setDate(d.getDate() + daysAhead);
+        return toLocalDateInput(d);
+      }
+
+      function formatCurrency(val) {
+        if (val === null || val === undefined || val === '') return '—';
+        return new Intl.NumberFormat(undefined, {
+          style: 'currency',
+          currency: 'USD',
+          maximumFractionDigits: 0,
+        }).format(Number(val));
+      }
+
+      function humanStatus(status) {
+        const map = {
+          available: 'Available',
+          checked_out: 'Checked Out',
+          maintenance: 'Maintenance',
+          retired: 'Retired',
+          overdue: 'Overdue',
+        };
+        return map[status] || status;
+      }
+
+      function showToast(message, type = 'info') {
+        const el = document.createElement('div');
+        el.className = `toast ${type}`;
+        el.textContent = message;
+        $('toastStack').appendChild(el);
+        setTimeout(() => {
+          el.remove();
+        }, 3800);
+      }
+
+      function setApiError(msg) {
+        const banner = $('apiErrorBanner');
+        if (!msg) {
+          banner.classList.remove('show');
+          $('apiErrorText').textContent = '';
+          return;
+        }
+        $('apiErrorText').textContent = msg;
+        banner.classList.add('show');
+      }
+
+      function openModal(id) {
+        const modal = $(id);
+        modal.classList.add('open');
+        modal.setAttribute('aria-hidden', 'false');
+      }
+
+      function closeModal(id) {
+        const modal = $(id);
+        modal.classList.remove('open');
+        modal.setAttribute('aria-hidden', 'true');
+      }
+
+      function setFormError(id, msg) {
+        const el = $(id);
+        if (!msg) {
+          el.classList.remove('show');
+          el.textContent = '';
+          return;
+        }
+        el.textContent = msg;
+        el.classList.add('show');
+      }
+
+      async function apiFetch(endpoint, options = {}) {
+        const headers = { ...(options.headers || {}) };
+        if (options.body && typeof options.body === 'object') {
+          headers['Content-Type'] = 'application/json';
+        }
+        if (options.method && options.method !== 'GET') {
+          headers['X-Actor'] = getActor();
+        }
+        let res;
+        try {
+          res = await fetch(`${API_BASE}${endpoint}`, {
+            ...options,
+            headers,
+            body: options.body && typeof options.body === 'object'
+              ? JSON.stringify(options.body)
+              : options.body,
+          });
+        } catch (_err) {
+          throw new Error(`Cannot reach AssetTrack API at ${API_BASE}. Make sure server.js is running.`);
+        }
+        const contentType = res.headers.get('content-type') || '';
+        const payload = contentType.includes('application/json') ? await res.json() : await res.text();
+        if (!res.ok) {
+          const msg = (payload && typeof payload === 'object' && payload.error)
+            ? payload.error
+            : `Request failed (${res.status})`;
+          throw new Error(msg);
+        }
+        return payload;
+      }
+
+      // ------------------------------------------------------------------
+      // Theme & Operator Init
+      // ------------------------------------------------------------------
+      function applyTheme(theme) {
+        document.documentElement.setAttribute('data-theme', theme);
+        localStorage.setItem('assettrack_theme', theme);
+        $('themeToggleBtn').textContent = theme === 'dark' ? '☀️' : '🌙';
+      }
+
+      applyTheme(localStorage.getItem('assettrack_theme') || 'light');
+      $('actorInput').value = localStorage.getItem('assettrack_actor') || 'store.desk';
+
+      // ------------------------------------------------------------------
+      // Data Loading
+      // ------------------------------------------------------------------
+      async function loadStats() {
+        const { stats } = await apiFetch('/assets/stats');
+        $('kpiTotal').textContent = stats.total_assets;
+        $('kpiValue').textContent = `Value: ${formatCurrency(stats.total_inventory_value)}`;
+        $('kpiAvailable').textContent = stats.available_count;
+        $('kpiCheckedOut').textContent = stats.checked_out_count;
+        $('kpiDueToday').textContent = `${stats.due_today_count} due today`;
+        $('kpiMaintenance').textContent = stats.maintenance_count;
+        $('kpiDamaged').textContent = `${stats.damaged_assets_count} damaged`;
+        $('kpiOverdue').textContent = stats.overdue_count;
+        $('kpiTotalCheckouts').textContent = stats.total_checkouts;
+        $('kpiDamagedReturns').textContent = `${stats.damaged_returns_count} damaged returns`;
+
+        $('cntAll').textContent = stats.total_assets;
+        $('cntOverdue').textContent = stats.overdue_count;
+        $('cntAvailable').textContent = stats.available_count;
+        $('cntCheckedOut').textContent = stats.checked_out_count;
+        $('cntMaintenance').textContent = stats.maintenance_count;
+        $('cntRetired').textContent = stats.retired_count;
+
+        const hasOverdue = stats.overdue_count > 0;
+        $('kpiOverdueCard').classList.toggle('has-items', hasOverdue);
+        $('kpiOverdueDot').classList.toggle('hidden', !hasOverdue);
+        $('overdueBanner').classList.toggle('show', hasOverdue && state.status !== 'overdue');
+        $('overdueBannerText').textContent =
+          `${stats.overdue_count} checked-out ${stats.overdue_count === 1 ? 'item is' : 'items are'} overdue and past due date.`;
+      }
+
+      async function loadCategories() {
+        const { categories } = await apiFetch('/categories');
+        state.categories = categories;
+
+        const filterSel = $('categoryFilter');
+        const currentFilter = state.category_id;
+        filterSel.innerHTML = '<option value="all">All Categories</option>' +
+          categories.map((c) => `<option value="${c.id}">${esc(c.name)} (${c.asset_count})</option>`).join('');
+        filterSel.value = currentFilter;
+
+        const formSel = $('assetCategory');
+        const prevVal = formSel.value;
+        formSel.innerHTML = categories
+          .map((c) => `<option value="${c.id}">${esc(c.name)} [${esc(c.code_prefix)}]</option>`)
+          .join('');
+        if (prevVal && categories.some((c) => String(c.id) === String(prevVal))) {
+          formSel.value = prevVal;
+        }
+      }
+
+      function buildAssetQueryParams() {
+        const params = new URLSearchParams();
+        if (state.status !== 'all') params.set('status', state.status);
+        if (state.category_id !== 'all') params.set('category_id', state.category_id);
+        if (state.condition !== 'all') params.set('condition', state.condition);
+        if (state.q.trim()) params.set('q', state.q.trim());
+        params.set('sort', state.sort);
+        return params;
+      }
+
+      async function loadAssets() {
+        const params = buildAssetQueryParams();
+        const data = await apiFetch(`/assets?${params.toString()}`);
+        state.assets = data.assets;
+        renderInventory();
+      }
+
+      async function loadCheckouts() {
+        const params = new URLSearchParams();
+        if (state.checkoutState !== 'all') params.set('state', state.checkoutState);
+        if (state.checkoutQ.trim()) params.set('q', state.checkoutQ.trim());
+        const data = await apiFetch(`/checkouts?${params.toString()}`);
+        state.checkouts = data.checkouts;
+        renderCheckouts();
+      }
+
+      async function refreshAll() {
+        try {
+          setApiError('');
+          await Promise.all([loadStats(), loadCategories(), loadAssets()]);
+          if (state.tab === 'checkouts') await loadCheckouts();
+        } catch (err) {
+          setApiError(err.message);
+        }
+      }
+
+      // ------------------------------------------------------------------
+      // Rendering
+      // ------------------------------------------------------------------
+      function renderStatusBadge(asset) {
+        const parts = [];
+        if (asset.is_overdue) {
+          parts.push(`<span class="badge badge-overdue">Overdue ${asset.days_overdue}d</span>`);
+        } else {
+          parts.push(`<span class="badge badge-${esc(asset.status)}">${esc(humanStatus(asset.status))}</span>`);
+          if (asset.is_due_today) {
+            parts.push('<span class="badge badge-due-today">Due Today</span>');
+          }
+        }
+        return parts.join(' ');
+      }
+
+      function renderActionButtons(asset, compact = false) {
+        const btns = [];
+        const sm = compact ? 'btn-sm' : 'btn-sm';
+        if (asset.status === 'available') {
+          btns.push(`<button type="button" class="btn ${sm} btn-primary" data-action="checkout" data-id="${asset.id}">Check Out</button>`);
+        } else if (asset.status === 'checked_out') {
+          btns.push(`<button type="button" class="btn ${sm} btn-success" data-action="return" data-id="${asset.id}">Return</button>`);
+        } else if (asset.status === 'maintenance') {
+          btns.push(`<button type="button" class="btn ${sm}" data-action="maintenance" data-id="${asset.id}">Clear Maint.</button>`);
+        } else {
+          btns.push(`<button type="button" class="btn ${sm}" data-action="maintenance" data-id="${asset.id}">Status</button>`);
+        }
+        btns.push(`<button type="button" class="btn ${sm}" data-action="qr" data-id="${asset.id}">QR</button>`);
+        btns.push(`<button type="button" class="btn ${sm}" data-action="details" data-id="${asset.id}">Details</button>`);
+        if (!compact) {
+          btns.push(`<button type="button" class="btn ${sm}" data-action="edit" data-id="${asset.id}">Edit</button>`);
+          if (asset.status !== 'checked_out') {
+            btns.push(`<button type="button" class="btn ${sm}" data-action="maintenance" data-id="${asset.id}">Status</button>`);
+          }
+        }
+        return btns.join('');
+      }
+
+      function syncFilterUI() {
+        document.querySelectorAll('#statusPills .pill').forEach((btn) => {
+          btn.classList.toggle('active', btn.dataset.status === state.status);
+        });
+        document.querySelectorAll('.kpi-card[data-kpi-status]').forEach((card) => {
+          const k = card.dataset.kpiStatus;
+          card.classList.toggle('active-filter', k === state.status && k !== 'retired');
+        });
+        document.querySelectorAll('.view-btn').forEach((btn) => {
+          btn.classList.toggle('active', btn.dataset.view === state.viewMode);
+        });
+        $('overdueBanner').classList.toggle(
+          'show',
+          Number($('kpiOverdue').textContent) > 0 && state.status !== 'overdue'
+        );
+      }
+
+      function renderInventory() {
+        syncFilterUI();
+        const grid = $('assetGrid');
+        const tableWrap = $('assetTableWrap');
+        const empty = $('inventoryEmpty');
+
+        const overdueInView = state.assets.filter((a) => a.is_overdue).length;
+        $('inventoryCountText').textContent =
+          `Showing ${state.assets.length} ${state.assets.length === 1 ? 'asset' : 'assets'}` +
+          (state.status !== 'all' ? ` • filter: ${humanStatus(state.status)}` : '') +
+          (overdueInView > 0 ? ` • ${overdueInView} overdue` : '');
+
+        if (state.assets.length === 0) {
+          grid.classList.add('hidden');
+          tableWrap.classList.add('hidden');
+          empty.classList.remove('hidden');
+          return;
+        }
+        empty.classList.add('hidden');
+
+        if (state.viewMode === 'grid') {
+          tableWrap.classList.add('hidden');
+          grid.classList.remove('hidden');
+          grid.innerHTML = state.assets.map((asset) => {
+            const qrTarget = buildLocalCheckoutHref(asset.asset_tag);
+            const qrSvg = generateQrSvg(getQrEncodedUrl(asset), 3, 2);
+            const topColor = asset.is_overdue ? 'var(--red)' : esc(asset.category_color);
+            const loanHtml = asset.active_checkout
+              ? `<div class="card-loan-box ${asset.is_overdue ? 'overdue' : ''}">
+                   <div class="card-loan-title">
+                     <span>Out to: ${esc(asset.active_checkout.assigned_user)}</span>
+                     <span>${asset.is_overdue ? `${asset.days_overdue}d late` : `Due ${esc(formatDate(asset.active_checkout.due_at))}`}</span>
+                   </div>
+                   <div class="card-loan-meta">
+                     ${esc(asset.active_checkout.department || '—')} • ${esc(asset.active_checkout.purpose)}
+                   </div>
+                 </div>`
+              : '';
+
+            return `
+              <article class="asset-card ${asset.is_overdue ? 'is-overdue' : ''}" style="border-top-color:${topColor};">
+                <div class="card-top">
+                  <div class="card-meta-stack">
+                    <div class="card-tag-row">
+                      <span class="asset-tag">${esc(asset.asset_tag)}</span>
+                      ${renderStatusBadge(asset)}
+                    </div>
+                    <h3 class="card-title"><a href="${esc(qrTarget)}" style="color:inherit;">${esc(asset.name)}</a></h3>
+                    <div class="card-sub">${esc([asset.brand, asset.model].filter(Boolean).join(' ') || '—')}</div>
+                  </div>
+                  <a class="qr-link-box" href="${esc(qrTarget)}" title="Open checkout page for ${esc(asset.asset_tag)}">
+                    ${qrSvg}
+                  </a>
+                </div>
+                <div class="card-details">
+                  <div>
+                    <div class="card-detail-label">Serial #</div>
+                    <div class="card-detail-value mono">${esc(asset.serial_number)}</div>
+                  </div>
+                  <div>
+                    <div class="card-detail-label">Category</div>
+                    <div class="card-detail-value" style="display:flex;align-items:center;gap:5px;">
+                      <span class="cat-dot" style="background:${esc(asset.category_color)};"></span>
+                      ${esc(asset.category_name)}
+                    </div>
+                  </div>
+                  <div>
+                    <div class="card-detail-label">Location</div>
+                    <div class="card-detail-value">${esc(asset.location)}</div>
+                  </div>
+                  <div>
+                    <div class="card-detail-label">Condition</div>
+                    <div class="card-detail-value cond-${esc(asset.condition_status)}" style="text-transform:capitalize;">
+                      ${esc(asset.condition_status)}
+                    </div>
+                  </div>
+                </div>
+                ${loanHtml}
+                <div class="card-actions">${renderActionButtons(asset, false)}</div>
+              </article>
+            `;
+          }).join('');
+        } else {
+          grid.classList.add('hidden');
+          tableWrap.classList.remove('hidden');
+          $('assetTableBody').innerHTML = state.assets.map((asset) => {
+            const qrTarget = buildLocalCheckoutHref(asset.asset_tag);
+            const qrSvg = generateQrSvg(getQrEncodedUrl(asset), 2, 1);
+            const borrowerCell = asset.active_checkout
+              ? `<div class="cell-main">${esc(asset.active_checkout.assigned_user)}</div>
+                 <div class="cell-sub" style="${asset.is_overdue ? 'color:var(--red);font-weight:700;' : ''}">
+                   Due ${esc(formatDate(asset.active_checkout.due_at))}${asset.is_overdue ? ` (${asset.days_overdue}d late)` : ''}
+                 </div>`
+              : `<span class="cell-sub">—</span>`;
+
+            return `
+              <tr class="${asset.is_overdue ? 'row-overdue' : ''}">
+                <td>
+                  <a class="qr-thumb" href="${esc(qrTarget)}" title="Open ${esc(asset.asset_tag)} checkout page">
+                    ${qrSvg}
+                  </a>
+                </td>
+                <td>
+                  <div class="cell-main"><a href="${esc(qrTarget)}" style="color:inherit;">${esc(asset.name)}</a></div>
+                  <div class="cell-sub"><span class="mono" style="font-weight:700;">${esc(asset.asset_tag)}</span>${asset.brand ? ` • ${esc(asset.brand)}` : ''}</div>
+                </td>
+                <td class="mono" style="font-size:12px;">${esc(asset.serial_number)}</td>
+                <td>
+                  <span class="badge badge-cat">
+                    <span class="cat-dot" style="background:${esc(asset.category_color)};"></span>
+                    ${esc(asset.category_name)}
+                  </span>
+                </td>
+                <td>${renderStatusBadge(asset)}</td>
+                <td><span class="cond-${esc(asset.condition_status)}" style="text-transform:capitalize;">${esc(asset.condition_status)}</span></td>
+                <td>${borrowerCell}</td>
+                <td>${esc(asset.location)}</td>
+                <td><div class="row-actions">${renderActionButtons(asset, true)}</div></td>
+              </tr>
+            `;
+          }).join('');
+        }
+      }
+
+      function renderCheckouts() {
+        document.querySelectorAll('#checkoutStatePills .pill').forEach((btn) => {
+          btn.classList.toggle('active', btn.dataset.state === state.checkoutState);
+        });
+        $('checkoutsCountText').textContent = `Showing ${state.checkouts.length} checkout records`;
+        const empty = $('checkoutsEmpty');
+        const tbody = $('checkoutsTableBody');
+
+        if (state.checkouts.length === 0) {
+          tbody.innerHTML = '';
+          empty.classList.remove('hidden');
+          return;
+        }
+        empty.classList.add('hidden');
+
+        tbody.innerHTML = state.checkouts.map((c) => {
+          const isReturned = Boolean(c.returned_at);
+          const wasLate = isReturned && parseDbDate(c.returned_at) > parseDbDate(c.due_at);
+          const targetHref = buildLocalCheckoutHref(c.asset_tag);
+          const condCell = c.return_condition
+            ? `<span class="cond-${esc(c.return_condition)}" style="text-transform:capitalize;">${esc(c.return_condition)}</span>` +
+              (wasLate ? ' <span class="badge badge-due-today">Late</span>' : '')
+            : c.is_overdue
+              ? `<span class="badge badge-overdue">Overdue ${c.days_overdue}d</span>`
+              : '<span class="badge badge-checked_out">Active</span>';
+
+          const actionCell = !isReturned
+            ? `<div class="row-actions">
+                 <button type="button" class="btn btn-sm btn-success" data-co-action="return" data-asset-id="${c.asset_id}">Return</button>
+                 <button type="button" class="btn btn-sm" data-co-action="extend" data-checkout-id="${c.id}" data-due="${esc(c.due_at)}" data-label="${esc(c.checkout_code + ' — ' + c.asset_name)}">Extend</button>
+               </div>`
+            : `<a class="btn btn-sm" href="${esc(targetHref)}">Item Page</a>`;
+
+          return `
+            <tr class="${c.is_overdue ? 'row-overdue' : ''}">
+              <td class="mono" style="font-size:12px;font-weight:700;">${esc(c.checkout_code)}</td>
+              <td>
+                <div class="cell-main"><a href="${esc(targetHref)}" style="color:inherit;">${esc(c.asset_name)}</a></div>
+                <div class="cell-sub mono">${esc(c.asset_tag)}</div>
+              </td>
+              <td>
+                <div class="cell-main">${esc(c.assigned_user)}</div>
+                <div class="cell-sub">${esc(c.department || c.assigned_email || '—')}</div>
+              </td>
+              <td>${esc(c.purpose)}</td>
+              <td>${esc(formatDate(c.checked_out_at))}</td>
+              <td style="${c.is_overdue ? 'color:var(--red);font-weight:700;' : ''}">${esc(formatDate(c.due_at))}</td>
+              <td>${isReturned ? esc(formatDate(c.returned_at)) : '<span class="cell-sub">—</span>'}</td>
+              <td>${condCell}</td>
+              <td>${actionCell}</td>
+            </tr>
+          `;
+        }).join('');
+      }
+
+      // ------------------------------------------------------------------
+      // Modal Openers
+      // ------------------------------------------------------------------
+      function findAsset(id) {
+        return state.assets.find((a) => Number(a.id) === Number(id));
+      }
+
+      function openAddAssetModal() {
+        setFormError('assetFormError', '');
+        $('assetForm').reset();
+        $('assetIdField').value = '';
+        $('assetModalTitle').textContent = 'Add Equipment Asset';
+        $('assetSaveBtn').textContent = 'Create Asset';
+        $('assetTag').disabled = false;
+        $('assetTagHint').textContent = 'Leave blank to auto-generate (e.g., LPT-0013).';
+        $('assetLocation').value = 'Main Equipment Room';
+        $('assetInitialStatusGroup').classList.remove('hidden');
+        openModal('assetModal');
+      }
+
+      function openEditAssetModal(asset) {
+        setFormError('assetFormError', '');
+        $('assetForm').reset();
+        $('assetIdField').value = asset.id;
+        $('assetModalTitle').textContent = `Edit ${asset.asset_tag}`;
+        $('assetSaveBtn').textContent = 'Save Changes';
+        $('assetName').value = asset.name;
+        $('assetSerial').value = asset.serial_number;
+        $('assetTag').value = asset.asset_tag;
+        $('assetTag').disabled = true;
+        $('assetTagHint').textContent = 'Asset tag is locked once created.';
+        $('assetCategory').value = String(asset.category_id);
+        $('assetLocation').value = asset.location;
+        $('assetBrand').value = asset.brand || '';
+        $('assetModel').value = asset.model || '';
+        $('assetCondition').value = asset.condition_status;
+        $('assetPurchaseDate').value = asset.purchase_date ? String(asset.purchase_date).slice(0, 10) : '';
+        $('assetPurchaseCost').value = asset.purchase_cost !== null ? asset.purchase_cost : '';
+        $('assetNotes').value = asset.notes || '';
+        $('assetInitialStatusGroup').classList.add('hidden');
+        openModal('assetModal');
+      }
+
+      function openCheckoutModal(asset) {
+        setFormError('checkoutFormError', '');
+        $('checkoutForm').reset();
+        $('checkoutAssetId').value = asset.id;
+        $('checkoutAssetBanner').innerHTML = `
+          <div style="font-weight:700;">${esc(asset.name)} <span class="asset-tag" style="margin-left:6px;">${esc(asset.asset_tag)}</span></div>
+          <div class="cell-sub mono" style="margin-top:2px;">Serial: ${esc(asset.serial_number)} • Condition: ${esc(asset.condition_status)}</div>
+        `;
+        $('coDueDate').value = defaultFutureDate(7);
+        $('coDueDate').min = toLocalDateInput(new Date());
+        openModal('checkoutModal');
+      }
+
+      async function openReturnModal(assetId) {
+        let asset = findAsset(assetId);
+        if (!asset) {
+          const data = await apiFetch(`/assets/${assetId}`);
+          asset = data.asset;
+        }
+        setFormError('returnFormError', '');
+        $('returnForm').reset();
+        $('returnAssetId').value = asset.id;
+        $('retCondition').value = asset.condition_status === 'damaged' ? 'damaged' : 'good';
+        $('damagedWarning').classList.toggle('show', $('retCondition').value === 'damaged');
+        const loan = asset.active_checkout;
+        $('returnAssetBanner').innerHTML = `
+          <div style="font-weight:700;">${esc(asset.name)} <span class="asset-tag" style="margin-left:6px;">${esc(asset.asset_tag)}</span></div>
+          ${loan ? `<div class="cell-sub" style="margin-top:3px;">Borrowed by <strong>${esc(loan.assigned_user)}</strong> • Due ${esc(formatDate(loan.due_at))}${asset.is_overdue ? ` <span class="badge badge-overdue" style="margin-left:4px;">${asset.days_overdue}d overdue</span>` : ''}</div>` : ''}
+        `;
+        openModal('returnModal');
+      }
+
+      function openMaintenanceModal(asset) {
+        setFormError('maintenanceFormError', '');
+        $('maintAssetId').value = asset.id;
+        $('maintAssetLabel').textContent = `${asset.asset_tag} — ${asset.name}`;
+        $('maintStatus').value = asset.status === 'maintenance' ? 'available' : asset.status === 'retired' ? 'available' : 'maintenance';
+        $('maintCondition').value = asset.condition_status;
+        $('maintNotes').value = asset.notes || '';
+        openModal('maintenanceModal');
+      }
+
+      function openQrModal(asset) {
+        state.activeQrAssetId = asset.id;
+        const encoded = getQrEncodedUrl(asset);
+        const clickHref = buildLocalCheckoutHref(asset.asset_tag);
+        $('qrStickerBar').style.background = asset.category_color || '#2563eb';
+        $('qrStickerCat').textContent = asset.category_name;
+        $('qrStickerSvg').innerHTML = generateQrSvg(encoded, 5, 2);
+        $('qrStickerTag').textContent = asset.asset_tag;
+        $('qrStickerName').textContent = asset.name;
+        $('qrStickerSerial').textContent = `S/N: ${asset.serial_number}`;
+        $('qrUrlInput').value = encoded;
+        $('openQrPageLink').href = clickHref;
+        openModal('qrModal');
+      }
+
+      async function openDetailsModal(assetId) {
+        try {
+          const data = await apiFetch(`/assets/${assetId}`);
+          const { asset, checkout_history, audit_logs } = data;
+          $('detailModalTitle').textContent = `${asset.asset_tag} — ${asset.name}`;
+          $('detailOpenPageBtn').href = buildLocalCheckoutHref(asset.asset_tag);
+
+          const historyRows = checkout_history.length === 0
+            ? '<p class="cell-sub">No checkouts recorded yet.</p>'
+            : `<div class="table-wrap" style="box-shadow:none;"><table style="min-width:620px;">
+                 <thead><tr><th>Code</th><th>Borrower</th><th>Checked Out</th><th>Due</th><th>Returned</th><th>Condition</th></tr></thead>
+                 <tbody>${checkout_history.map((h) => `
+                   <tr>
+                     <td class="mono" style="font-size:11.5px;">${esc(h.checkout_code)}</td>
+                     <td>${esc(h.assigned_user)}</td>
+                     <td>${esc(formatDate(h.checked_out_at))}</td>
+                     <td>${esc(formatDate(h.due_at))}</td>
+                     <td>${h.returned_at ? esc(formatDate(h.returned_at)) : '<span class="badge badge-checked_out">Active</span>'}</td>
+                     <td>${h.return_condition ? `<span class="cond-${esc(h.return_condition)}" style="text-transform:capitalize;">${esc(h.return_condition)}</span>` : '—'}</td>
+                   </tr>`).join('')}</tbody>
+               </table></div>`;
+
+          const auditHtml = audit_logs.length === 0
+            ? '<p class="cell-sub">No audit events recorded yet.</p>'
+            : `<div class="timeline">${audit_logs.map((l) => {
+                const detailStr = l.details ? Object.entries(typeof l.details === 'string' ? JSON.parse(l.details) : l.details)
+                  .map(([k, v]) => `${k}: ${v}`).join(' • ') : '';
+                return `<div class="timeline-item">
+                  <div class="timeline-top">
+                    <span>${esc(l.action.replace(/_/g, ' '))}</span>
+                    <span class="cell-sub">${esc(formatDateTime(l.created_at))}</span>
+                  </div>
+                  <div class="timeline-meta">Actor: ${esc(l.actor)}${detailStr ? ` • ${esc(detailStr)}` : ''}</div>
+                </div>`;
+              }).join('')}</div>`;
+
+          $('detailModalBody').innerHTML = `
+            <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:14px;">
+              ${renderStatusBadge(asset)}
+              <span class="badge badge-cat"><span class="cat-dot" style="background:${esc(asset.category_color)};"></span>${esc(asset.category_name)}</span>
+              <span class="cond-${esc(asset.condition_status)}" style="font-size:12.5px;text-transform:capitalize;">Condition: ${esc(asset.condition_status)}</span>
+              ${asset.status !== 'checked_out' ? `<button type="button" class="btn btn-sm btn-ghost-danger" style="margin-left:auto;" data-delete-asset="${asset.id}" data-tag="${esc(asset.asset_tag)}">Delete Asset</button>` : ''}
+            </div>
+            <div class="detail-grid">
+              <div class="detail-box"><div class="card-detail-label">Serial Number</div><div class="mono" style="font-weight:700;">${esc(asset.serial_number)}</div></div>
+              <div class="detail-box"><div class="card-detail-label">Brand / Model</div><div style="font-weight:600;">${esc([asset.brand, asset.model].filter(Boolean).join(' ') || '—')}</div></div>
+              <div class="detail-box"><div class="card-detail-label">Location</div><div style="font-weight:600;">${esc(asset.location)}</div></div>
+              <div class="detail-box"><div class="card-detail-label">Purchase Date</div><div style="font-weight:600;">${esc(formatDate(asset.purchase_date))}</div></div>
+              <div class="detail-box"><div class="card-detail-label">Purchase Cost</div><div style="font-weight:600;">${esc(formatCurrency(asset.purchase_cost))}</div></div>
+              <div class="detail-box"><div class="card-detail-label">Last Return Cond.</div><div style="font-weight:600;text-transform:capitalize;">${esc(asset.last_return_condition || '—')}</div></div>
+            </div>
+            ${asset.notes ? `<div class="detail-box" style="margin-bottom:14px;"><div class="card-detail-label">Notes</div><div>${esc(asset.notes)}</div></div>` : ''}
+            <div class="section-heading">Checkout History (${checkout_history.length})</div>
+            ${historyRows}
+            <div class="section-heading">Audit Trail (${audit_logs.length})</div>
+            ${auditHtml}
+          `;
+          openModal('detailModal');
+        } catch (err) {
+          showToast(err.message, 'error');
+        }
+      }
+
+      // ------------------------------------------------------------------
+      // Event Listeners
+      // ------------------------------------------------------------------
+      $('themeToggleBtn').addEventListener('click', () => {
+        const next = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+        applyTheme(next);
+      });
+
+      $('actorInput').addEventListener('change', (e) => {
+        localStorage.setItem('assettrack_actor', e.target.value.trim() || 'store.desk');
+      });
+
+      $('retryLoadBtn').addEventListener('click', refreshAll);
+      $('addAssetBtn').addEventListener('click', openAddAssetModal);
+      $('addCategoryBtn').addEventListener('click', () => {
+        setFormError('categoryFormError', '');
+        $('categoryForm').reset();
+        $('catColor').value = '#2563EB';
+        openModal('categoryModal');
+      });
+
+      // Nav tabs
+      document.querySelectorAll('.nav-tab').forEach((btn) => {
+        btn.addEventListener('click', async () => {
+          state.tab = btn.dataset.tab;
+          document.querySelectorAll('.nav-tab').forEach((b) => b.classList.toggle('active', b === btn));
+          $('inventorySection').classList.toggle('hidden', state.tab !== 'inventory');
+          $('checkoutsSection').classList.toggle('hidden', state.tab !== 'checkouts');
+          if (state.tab === 'checkouts') {
+            try { await loadCheckouts(); } catch (err) { showToast(err.message, 'error'); }
+          }
+        });
+      });
+
+      // KPI quick filters
+      document.querySelectorAll('.kpi-card[data-kpi-status]').forEach((card) => {
+        card.addEventListener('click', () => {
+          const target = card.dataset.kpiStatus;
+          if (target === 'retired') {
+            // Switch to Checkout History tab
+            document.querySelector('.nav-tab[data-tab="checkouts"]').click();
+            return;
+          }
+          if (state.tab !== 'inventory') {
+            document.querySelector('.nav-tab[data-tab="inventory"]').click();
+          }
+          state.status = state.status === target && target !== 'all' ? 'all' : target;
+          loadAssets().catch((err) => showToast(err.message, 'error'));
+        });
+      });
+
+      $('viewOverdueBtn').addEventListener('click', () => {
+        if (state.tab !== 'inventory') {
+          document.querySelector('.nav-tab[data-tab="inventory"]').click();
+        }
+        state.status = 'overdue';
+        state.sort = 'overdue';
+        $('sortSelect').value = 'overdue';
+        loadAssets().catch((err) => showToast(err.message, 'error'));
+      });
+
+      // Status pills
+      document.querySelectorAll('#statusPills .pill').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.status = btn.dataset.status;
+          loadAssets().catch((err) => showToast(err.message, 'error'));
+        });
+      });
+
+      // View mode toggle
+      document.querySelectorAll('.view-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.viewMode = btn.dataset.view;
+          localStorage.setItem('assettrack_view', state.viewMode);
+          renderInventory();
+        });
+      });
+
+      // Debounced search
+      let searchTimer;
+      $('searchInput').addEventListener('input', (e) => {
+        state.q = e.target.value;
+        clearTimeout(searchTimer);
+        searchTimer = setTimeout(() => {
+          loadAssets().catch((err) => showToast(err.message, 'error'));
+        }, 220);
+      });
+
+      $('categoryFilter').addEventListener('change', (e) => {
+        state.category_id = e.target.value;
+        loadAssets().catch((err) => showToast(err.message, 'error'));
+      });
+      $('conditionFilter').addEventListener('change', (e) => {
+        state.condition = e.target.value;
+        loadAssets().catch((err) => showToast(err.message, 'error'));
+      });
+      $('sortSelect').addEventListener('change', (e) => {
+        state.sort = e.target.value;
+        loadAssets().catch((err) => showToast(err.message, 'error'));
+      });
+      $('resetFiltersBtn').addEventListener('click', () => {
+        state.status = 'all';
+        state.category_id = 'all';
+        state.condition = 'all';
+        state.sort = 'status';
+        state.q = '';
+        $('searchInput').value = '';
+        $('categoryFilter').value = 'all';
+        $('conditionFilter').value = 'all';
+        $('sortSelect').value = 'status';
+        loadAssets().catch((err) => showToast(err.message, 'error'));
+      });
+
+      // Exports
+      $('exportAssetsBtn').addEventListener('click', () => {
+        const params = buildAssetQueryParams();
+        window.location.href = `${API_BASE}/assets/export?${params.toString()}`;
+      });
+      $('exportCheckoutsBtn').addEventListener('click', () => {
+        window.location.href = `${API_BASE}/checkouts/export`;
+      });
+
+      // Checkouts tab filters
+      document.querySelectorAll('#checkoutStatePills .pill').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.checkoutState = btn.dataset.state;
+          loadCheckouts().catch((err) => showToast(err.message, 'error'));
+        });
+      });
+
+      let coSearchTimer;
+      $('checkoutSearchInput').addEventListener('input', (e) => {
+        state.checkoutQ = e.target.value;
+        clearTimeout(coSearchTimer);
+        coSearchTimer = setTimeout(() => {
+          loadCheckouts().catch((err) => showToast(err.message, 'error'));
+        }, 220);
+      });
+
+      // Delegated action buttons in inventory & checkouts
+      document.body.addEventListener('click', (e) => {
+        const closeBtn = e.target.closest('[data-close-modal]');
+        if (closeBtn) {
+          closeModal(closeBtn.dataset.closeModal);
+          return;
+        }
+        const backdrop = e.target.classList.contains('modal-backdrop') ? e.target : null;
+        if (backdrop) {
+          closeModal(backdrop.id);
+          return;
+        }
+
+        const actionBtn = e.target.closest('[data-action]');
+        if (actionBtn) {
+          const asset = findAsset(actionBtn.dataset.id);
+          if (!asset) return;
+          const action = actionBtn.dataset.action;
+          if (action === 'checkout') openCheckoutModal(asset);
+          else if (action === 'return') openReturnModal(asset.id);
+          else if (action === 'maintenance') openMaintenanceModal(asset);
+          else if (action === 'qr') openQrModal(asset);
+          else if (action === 'edit') openEditAssetModal(asset);
+          else if (action === 'details') openDetailsModal(asset.id);
+          return;
+        }
+
+        const coBtn = e.target.closest('[data-co-action]');
+        if (coBtn) {
+          if (coBtn.dataset.coAction === 'return') {
+            openReturnModal(coBtn.dataset.assetId).catch((err) => showToast(err.message, 'error'));
+          } else if (coBtn.dataset.coAction === 'extend') {
+            setFormError('extendFormError', '');
+            $('extendCheckoutId').value = coBtn.dataset.checkoutId;
+            $('extendLabel').textContent = coBtn.dataset.label;
+            const currentDue = parseDbDate(coBtn.dataset.due) || new Date();
+            currentDue.setDate(currentDue.getDate() + 3);
+            $('extendDueDate').value = toLocalDateInput(currentDue);
+            $('extendReason').value = '';
+            openModal('extendModal');
+          }
+          return;
+        }
+
+        const delBtn = e.target.closest('[data-delete-asset]');
+        if (delBtn) {
+          const id = delBtn.dataset.deleteAsset;
+          const tag = delBtn.dataset.tag;
+          if (!confirm(`Permanently delete ${tag} and all its history? This cannot be undone.`)) return;
+          apiFetch(`/assets/${id}`, { method: 'DELETE' })
+            .then(() => {
+              closeModal('detailModal');
+              showToast(`Deleted asset ${tag}.`, 'success');
+              return refreshAll();
+            })
+            .catch((err) => showToast(err.message, 'error'));
+        }
+      });
+
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+          document.querySelectorAll('.modal-backdrop.open').forEach((m) => closeModal(m.id));
+        }
+      });
+
+      // Return condition warning toggle
+      $('retCondition').addEventListener('change', (e) => {
+        $('damagedWarning').classList.toggle('show', e.target.value === 'damaged');
+      });
+
+      // QR modal buttons
+      $('copyQrUrlBtn').addEventListener('click', async () => {
+        try {
+          await navigator.clipboard.writeText($('qrUrlInput').value);
+          showToast('Checkout page URL copied!', 'success');
+        } catch (_err) {
+          $('qrUrlInput').select();
+          showToast('Select and copy the URL manually.', 'warning');
+        }
+      });
+      $('printQrBtn').addEventListener('click', async () => {
+        if (state.activeQrAssetId) {
+          apiFetch(`/assets/${state.activeQrAssetId}/qr-print`, { method: 'POST' }).catch(() => {});
+        }
+        window.print();
+      });
+
+      // ------------------------------------------------------------------
+      // Form Submissions
+      // ------------------------------------------------------------------
+      $('assetForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        setFormError('assetFormError', '');
+        const editId = $('assetIdField').value;
+        const payload = {
+          name: $('assetName').value.trim(),
+          serial_number: $('assetSerial').value.trim(),
+          category_id: Number($('assetCategory').value),
+          location: $('assetLocation').value.trim() || 'Main Equipment Room',
+          brand: $('assetBrand').value.trim() || null,
+          model: $('assetModel').value.trim() || null,
+          condition_status: $('assetCondition').value,
+          purchase_date: $('assetPurchaseDate').value || null,
+          purchase_cost: $('assetPurchaseCost').value !== '' ? Number($('assetPurchaseCost').value) : null,
+          notes: $('assetNotes').value.trim() || null,
+        };
+        if (!editId) {
+          payload.asset_tag = $('assetTag').value.trim() || null;
+          payload.status = $('assetStatus').value;
+        }
+        try {
+          const btn = $('assetSaveBtn');
+          btn.disabled = true;
+          const res = await apiFetch(editId ? `/assets/${editId}` : '/assets', {
+            method: editId ? 'PATCH' : 'POST',
+            body: payload,
+          });
+          closeModal('assetModal');
+          showToast(`${editId ? 'Updated' : 'Created'} ${res.asset.asset_tag}.`, 'success');
+          await refreshAll();
+        } catch (err) {
+          setFormError('assetFormError', err.message);
+        } finally {
+          $('assetSaveBtn').disabled = false;
+        }
+      });
+
+      $('checkoutForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        setFormError('checkoutFormError', '');
+        const id = $('checkoutAssetId').value;
+        try {
+          $('checkoutSubmitBtn').disabled = true;
+          const res = await apiFetch(`/assets/${id}/checkout`, {
+            method: 'POST',
+            body: {
+              assigned_user: $('coUser').value.trim(),
+              assigned_email: $('coEmail').value.trim() || null,
+              department: $('coDepartment').value.trim() || null,
+              purpose: $('coPurpose').value.trim(),
+              due_at: $('coDueDate').value,
+              checkout_notes: $('coNotes').value.trim() || null,
+            },
+          });
+          closeModal('checkoutModal');
+          showToast(`Checked out ${res.asset.asset_tag} (${res.checkout.checkout_code}).`, 'success');
+          await refreshAll();
+        } catch (err) {
+          setFormError('checkoutFormError', err.message);
+        } finally {
+          $('checkoutSubmitBtn').disabled = false;
+        }
+      });
+
+      $('returnForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        setFormError('returnFormError', '');
+        const id = $('returnAssetId').value;
+        try {
+          $('returnSubmitBtn').disabled = true;
+          const res = await apiFetch(`/assets/${id}/return`, {
+            method: 'POST',
+            body: {
+              return_condition: $('retCondition').value,
+              return_notes: $('retNotes').value.trim() || null,
+              send_to_maintenance: $('retSendMaintenance').checked,
+            },
+          });
+          closeModal('returnModal');
+          if (res.auto_flagged_maintenance) {
+            showToast(`${res.asset.asset_tag} returned and routed to Maintenance.`, 'warning');
+          } else {
+            showToast(`${res.asset.asset_tag} returned as ${res.checkout.return_condition}.`, 'success');
+          }
+          await refreshAll();
+        } catch (err) {
+          setFormError('returnFormError', err.message);
+        } finally {
+          $('returnSubmitBtn').disabled = false;
+        }
+      });
+
+      $('maintenanceForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        setFormError('maintenanceFormError', '');
+        const id = $('maintAssetId').value;
+        try {
+          $('maintSubmitBtn').disabled = true;
+          const res = await apiFetch(`/assets/${id}/maintenance`, {
+            method: 'PATCH',
+            body: {
+              status: $('maintStatus').value,
+              condition_status: $('maintCondition').value,
+              notes: $('maintNotes').value.trim() || null,
+            },
+          });
+          closeModal('maintenanceModal');
+          showToast(`${res.asset.asset_tag} is now ${humanStatus(res.asset.status)}.`, 'success');
+          await refreshAll();
+        } catch (err) {
+          setFormError('maintenanceFormError', err.message);
+        } finally {
+          $('maintSubmitBtn').disabled = false;
+        }
+      });
+
+      $('extendForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        setFormError('extendFormError', '');
+        const id = $('extendCheckoutId').value;
+        try {
+          await apiFetch(`/checkouts/${id}/extend`, {
+            method: 'PATCH',
+            body: {
+              due_at: $('extendDueDate').value,
+              reason: $('extendReason').value.trim() || null,
+            },
+          });
+          closeModal('extendModal');
+          showToast('Due date extended.', 'success');
+          await refreshAll();
+        } catch (err) {
+          setFormError('extendFormError', err.message);
+        }
+      });
+
+      $('categoryForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        setFormError('categoryFormError', '');
+        try {
+          const res = await apiFetch('/categories', {
+            method: 'POST',
+            body: {
+              name: $('catName').value.trim(),
+              code_prefix: $('catPrefix').value.trim().toUpperCase(),
+              color_hex: $('catColor').value,
+            },
+          });
+          closeModal('categoryModal');
+          showToast(`Created category "${res.category.name}".`, 'success');
+          await loadCategories();
+        } catch (err) {
+          setFormError('categoryFormError', err.message);
+        }
+      });
+
+      // Boot
+      refreshAll();
+    })();
+  </script>
+</body>
+</html>
